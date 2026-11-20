@@ -4,7 +4,7 @@ Tags: cookies, gdpr, consent, cmp, privacy
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.3
+Stable tag: 1.2.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,7 +44,7 @@ A cookie banner helps with compliance but does not by itself make a site complia
 
 1. Upload the `getconsentio-cookie-banner` folder to `/wp-content/plugins/`, or install it from *Plugins → Add New*.
 2. Activate the plugin.
-3. Create a free site key at [getconsentio.com](https://getconsentio.com) (about one minute).
+3. Create a free site key at [getconsentio.com](https://getconsentio.com/registro?src=wp-plugin) (about one minute).
 4. Go to *Settings → GetConsentio*, paste your **site key** and set company name, cookie policy URL, region, language, position, theme and color. Save.
 5. Open your site in a private window: the banner appears. Optional: add `[consentio_cookie_declaration]` to your cookie policy page.
 
@@ -98,6 +98,9 @@ This plugin connects to the Consentio consent management service (getconsentio.c
 * **Terms and privacy policy**: [Terms of Service](https://getconsentio.com/legal/terminos), [Privacy Policy](https://getconsentio.com/legal/privacidad).
 
 == Changelog ==
+
+= 1.2.4 =
+* Settings page: the "Enter your site key" notice now links straight to the free sign-up so you can get a key in about a minute.
 
 = 1.2.3 =
 * Plugin name no longer includes third-party product names ("Consent Mode"), per the Plugin Directory naming guidelines. Google Consent Mode v2 is still supported; it is a Google feature and this plugin is not affiliated with or endorsed by Google.

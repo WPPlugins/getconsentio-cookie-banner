@@ -3,7 +3,7 @@
  * Plugin Name:       GetConsentio Cookie Banner – GDPR Cookie Consent
  * Plugin URI:        https://getconsentio.com/banner-cookies/wordpress
  * Description:       Lightweight cookie banner with real script blocking, Google Consent Mode v2, multi-language, geo-targeting and cookie declaration. Configure it under Settings → GetConsentio.
- * Version:           1.2.3
+ * Version:           1.2.4
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Consentio
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Acceso directo no permitido.
 }
 
-define( 'CONSENTIO_VERSION', '1.2.3' );
+define( 'CONSENTIO_VERSION', '1.2.4' );
 define( 'CONSENTIO_SCRIPT_URL', 'https://getconsentio.com/consentio.min.js' );
 define( 'CONSENTIO_OPTION', 'consentio_settings' );
 
@@ -254,11 +254,11 @@ function consentio_settings_page() {
 		<p>
 			<?php echo esc_html__( 'Cookie banner with real script blocking, Google Consent Mode v2, multi-language and automatic cookie declaration.', 'getconsentio-cookie-banner' ); ?>
 			<?php echo esc_html__( "Don't have a site key? Create one for free at", 'getconsentio-cookie-banner' ); ?>
-			<a href="https://getconsentio.com" target="_blank" rel="noopener">getconsentio.com</a>.
+			<a href="https://getconsentio.com/registro?src=wp-plugin" target="_blank" rel="noopener">getconsentio.com</a>.
 		</p>
 
 		<?php if ( empty( $s['site_key'] ) ) : ?>
-			<div class="notice notice-warning"><p><?php echo esc_html__( 'Enter your site key to activate the banner.', 'getconsentio-cookie-banner' ); ?></p></div>
+			<div class="notice notice-warning"><p><?php echo esc_html__( 'Enter your site key to activate the banner.', 'getconsentio-cookie-banner' ); ?> <a href="https://getconsentio.com/registro?src=wp-plugin" target="_blank" rel="noopener"><?php echo esc_html__( 'Create your free site key (about one minute)', 'getconsentio-cookie-banner' ); ?></a></p></div>
 		<?php endif; ?>
 
 		<form method="post" action="options.php">
