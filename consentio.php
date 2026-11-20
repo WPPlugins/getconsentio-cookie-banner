@@ -3,7 +3,7 @@
  * Plugin Name:       GetConsentio Cookie Banner – GDPR Cookie Consent
  * Plugin URI:        https://getconsentio.com/banner-cookies/wordpress
  * Description:       Lightweight cookie banner with real script blocking, Google Consent Mode v2, multi-language, geo-targeting and cookie declaration. Configure it under Settings → GetConsentio.
- * Version:           1.2.4
+ * Version:           1.3.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Consentio
@@ -11,6 +11,7 @@
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       getconsentio-cookie-banner
+ * Domain Path:       /languages
  *
  * @package Consentio
  */
@@ -19,9 +20,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Acceso directo no permitido.
 }
 
-define( 'CONSENTIO_VERSION', '1.2.4' );
+define( 'CONSENTIO_VERSION', '1.3.0' );
 define( 'CONSENTIO_SCRIPT_URL', 'https://getconsentio.com/consentio.min.js' );
 define( 'CONSENTIO_OPTION', 'consentio_settings' );
+define( 'CONSENTIO_SIGNUP_URL', 'https://getconsentio.com/registro?src=wp-plugin' );
 
 /**
  * Valores por defecto de la configuración.
@@ -58,6 +60,92 @@ function consentio_get_settings() {
 	return wp_parse_args( $saved, consentio_defaults() );
 }
 
+/**
+ * Carga las traducciones incluidas en /languages.
+ */
+function consentio_load_textdomain() {
+	load_plugin_textdomain( 'getconsentio-cookie-banner', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+}
+add_action( 'init', 'consentio_load_textdomain' );
+
+/**
+ * Al activar, marca una redirección a la pantalla de ajustes (solo si aún no hay clave).
+ */
+function consentio_on_activate() {
+	$s = consentio_get_settings();
+	if ( empty( $s['site_key'] ) ) {
+		set_transient( 'consentio_activation_redirect', 1, 60 );
+	}
+}
+register_activation_hook( __FILE__, 'consentio_on_activate' );
+
+/**
+ * Redirige a los ajustes tras activar el plugin (no en activaciones masivas ni en multisitio de red).
+ */
+function consentio_maybe_redirect_after_activation() {
+	if ( ! get_transient( 'consentio_activation_redirect' ) ) {
+		return;
+	}
+	delete_transient( 'consentio_activation_redirect' );
+	if ( wp_doing_ajax() || is_network_admin() || isset( $_GET['activate-multi'] ) || ! current_user_can( 'manage_options' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		return;
+	}
+	wp_safe_redirect( admin_url( 'options-general.php?page=consentio' ) );
+	exit;
+}
+add_action( 'admin_init', 'consentio_maybe_redirect_after_activation' );
+
+/**
+ * Indica si el banner debe cargarse en la petición actual.
+ * No se carga en el personalizador ni en los editores/vistas previas de constructores de páginas.
+ *
+ * @return bool
+ */
+function consentio_should_load() {
+	$load = true;
+	if ( is_admin() || is_customize_preview() ) {
+		$load = false;
+	}
+	// Elementor (editor y vista previa), Beaver Builder, Divi y Bricks.
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended
+	if ( isset( $_GET['elementor-preview'] ) || isset( $_GET['fl_builder'] ) || isset( $_GET['et_fb'] ) || isset( $_GET['bricks'] ) ) {
+		$load = false;
+	}
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+	return (bool) apply_filters( 'consentio_should_load', $load );
+}
+
+/**
+ * URL de la política de cookies: la configurada o, si no hay, la página de privacidad de WordPress.
+ *
+ * @param array $s Ajustes.
+ * @return string
+ */
+function consentio_policy_url( $s ) {
+	if ( ! empty( $s['policy_url'] ) ) {
+		return $s['policy_url'];
+	}
+	$wp_policy = function_exists( 'get_privacy_policy_url' ) ? get_privacy_policy_url() : '';
+	return $wp_policy ? $wp_policy : '#';
+}
+
+/**
+ * Fija Consent Mode v2 en "denied" antes que cualquier otra etiqueta (modo GDPR).
+ * El script principal se carga con defer; sin esto, las etiquetas de Google que otros plugins
+ * escriben en el <head> podrían ejecutarse antes de que se establezca el valor por defecto.
+ */
+function consentio_print_consent_default() {
+	$s = consentio_get_settings();
+	if ( empty( $s['site_key'] ) || 'gdpr' !== $s['region'] || ! consentio_should_load() ) {
+		return;
+	}
+	$js = '(function(){window.dataLayer=window.dataLayer||[];function g(){window.dataLayer.push(arguments);}'
+		. 'g("consent","default",{ad_storage:"denied",analytics_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",'
+		. 'functionality_storage:"denied",personalization_storage:"denied",security_storage:"granted",wait_for_update:500});})();';
+	wp_print_inline_script_tag( $js );
+}
+add_action( 'wp_head', 'consentio_print_consent_default', -1000 );
+
 /* -------------------------------------------------------------------------
  * Registro del banner vía la cola de scripts de WordPress, lo antes posible
  * (prioridad 0 en wp_enqueue_scripts) para que cargue antes que Google
@@ -69,8 +157,8 @@ function consentio_get_settings() {
  */
 function consentio_enqueue_banner() {
 	$s = consentio_get_settings();
-	if ( empty( $s['site_key'] ) ) {
-		return; // Sin clave de sitio no encolamos nada.
+	if ( empty( $s['site_key'] ) || ! consentio_should_load() ) {
+		return; // Sin clave de sitio (o en vistas previas del editor) no encolamos nada.
 	}
 
 	wp_register_script( 'consentio', CONSENTIO_SCRIPT_URL, array(), CONSENTIO_VERSION, false );
@@ -78,7 +166,7 @@ function consentio_enqueue_banner() {
 	$config = array(
 		'siteKey'     => $s['site_key'],
 		'company'     => $s['company'],
-		'policyUrl'   => $s['policy_url'] ? $s['policy_url'] : '#',
+		'policyUrl'   => consentio_policy_url( $s ),
 		'position'    => $s['position'],
 		'theme'       => $s['theme'],
 		'accentColor' => $s['accent'],
@@ -96,7 +184,7 @@ function consentio_enqueue_banner() {
 
 	wp_add_inline_script(
 		'consentio',
-		'window.ConsentioConfig = ' . wp_json_encode( $config, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . ';',
+		'window.ConsentioConfig = ' . wp_json_encode( $config, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ) . ';',
 		'before'
 	);
 
@@ -159,6 +247,39 @@ function consentio_declaration_shortcode() {
 add_shortcode( 'consentio_cookie_declaration', 'consentio_declaration_shortcode' );
 
 /* -------------------------------------------------------------------------
+ * Shortcode para un enlace "Configuración de cookies" que reabre el banner:
+ *   [consentio_preferences_link text="Cookie settings"]
+ * Permite al visitante cambiar o retirar su consentimiento en cualquier momento.
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Renderiza el enlace y activa el pequeño script de reapertura (una sola vez).
+ *
+ * @param array $atts Atributos del shortcode.
+ * @return string
+ */
+function consentio_preferences_link_shortcode( $atts ) {
+	static $printed = false;
+	$atts = shortcode_atts(
+		array( 'text' => __( 'Cookie settings', 'getconsentio-cookie-banner' ) ),
+		$atts,
+		'consentio_preferences_link'
+	);
+	if ( ! $printed ) {
+		$printed = true;
+		add_action(
+			'wp_footer',
+			function () {
+				wp_print_inline_script_tag( 'document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".consentio-open");if(a){e.preventDefault();if(window.Consentio&&Consentio.open){Consentio.open();}}});' );
+			},
+			99
+		);
+	}
+	return '<a href="#" class="consentio-open">' . esc_html( $atts['text'] ) . '</a>';
+}
+add_shortcode( 'consentio_preferences_link', 'consentio_preferences_link_shortcode' );
+
+/* -------------------------------------------------------------------------
  * Página de ajustes (Ajustes → Consentio).
  * ---------------------------------------------------------------------- */
 
@@ -188,7 +309,18 @@ function consentio_sanitize( $input ) {
 	$d   = consentio_defaults();
 	$out = array();
 
-	$out['site_key']    = isset( $input['site_key'] ) ? sanitize_text_field( $input['site_key'] ) : '';
+	$key = isset( $input['site_key'] ) ? trim( sanitize_text_field( $input['site_key'] ) ) : '';
+	if ( '' !== $key && ! preg_match( '/^cs_[A-Za-z0-9]{16,64}$/', $key ) ) {
+		add_settings_error(
+			CONSENTIO_OPTION,
+			'consentio_invalid_key',
+			__( 'That does not look like a valid site key. It starts with cs_ followed by letters and numbers. Copy it again from your GetConsentio dashboard.', 'getconsentio-cookie-banner' ),
+			'error'
+		);
+		$previous = get_option( CONSENTIO_OPTION, array() );
+		$key      = ( is_array( $previous ) && ! empty( $previous['site_key'] ) ) ? $previous['site_key'] : '';
+	}
+	$out['site_key']    = $key;
 	$out['company']     = isset( $input['company'] ) ? sanitize_text_field( $input['company'] ) : $d['company'];
 	$out['policy_url']  = isset( $input['policy_url'] ) ? esc_url_raw( $input['policy_url'] ) : '';
 
@@ -196,6 +328,9 @@ function consentio_sanitize( $input ) {
 	$out['theme']       = ( isset( $input['theme'] ) && in_array( $input['theme'], array( 'light', 'dark' ), true ) ) ? $input['theme'] : $d['theme'];
 
 	$accent             = isset( $input['accent'] ) ? sanitize_hex_color( $input['accent'] ) : '';
+	if ( $accent && 4 === strlen( $accent ) ) {
+		$accent = '#' . $accent[1] . $accent[1] . $accent[2] . $accent[2] . $accent[3] . $accent[3];
+	}
 	$out['accent']      = $accent ? $accent : $d['accent'];
 
 	$locales            = array( 'auto', 'geo', 'es', 'en', 'fr', 'de', 'it', 'pt' );
@@ -254,11 +389,28 @@ function consentio_settings_page() {
 		<p>
 			<?php echo esc_html__( 'Cookie banner with real script blocking, Google Consent Mode v2, multi-language and automatic cookie declaration.', 'getconsentio-cookie-banner' ); ?>
 			<?php echo esc_html__( "Don't have a site key? Create one for free at", 'getconsentio-cookie-banner' ); ?>
-			<a href="https://getconsentio.com/registro?src=wp-plugin" target="_blank" rel="noopener">getconsentio.com</a>.
+			<a href="<?php echo esc_url( CONSENTIO_SIGNUP_URL ); ?>" target="_blank" rel="noopener">getconsentio.com</a>.
 		</p>
 
 		<?php if ( empty( $s['site_key'] ) ) : ?>
-			<div class="notice notice-warning"><p><?php echo esc_html__( 'Enter your site key to activate the banner.', 'getconsentio-cookie-banner' ); ?> <a href="https://getconsentio.com/registro?src=wp-plugin" target="_blank" rel="noopener"><?php echo esc_html__( 'Create your free site key (about one minute)', 'getconsentio-cookie-banner' ); ?></a></p></div>
+			<div class="notice notice-warning inline">
+				<p><strong><?php echo esc_html__( 'Almost there: 3 quick steps to activate your banner', 'getconsentio-cookie-banner' ); ?></strong></p>
+				<ol>
+					<li><a href="<?php echo esc_url( CONSENTIO_SIGNUP_URL ); ?>" target="_blank" rel="noopener"><?php echo esc_html__( 'Create your free GetConsentio account (about one minute)', 'getconsentio-cookie-banner' ); ?></a></li>
+					<li><?php echo esc_html__( 'Copy your site key (it starts with cs_) from the dashboard.', 'getconsentio-cookie-banner' ); ?></li>
+					<li><?php echo esc_html__( 'Paste it below and save. Open your site in a private window to see the banner.', 'getconsentio-cookie-banner' ); ?></li>
+				</ol>
+			</div>
+		<?php else : ?>
+			<div class="notice notice-success inline">
+				<p>
+					<strong><?php echo esc_html__( 'Banner active.', 'getconsentio-cookie-banner' ); ?></strong>
+					<?php echo esc_html__( 'Open your site in a private window to check it.', 'getconsentio-cookie-banner' ); ?>
+					<a href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener"><?php echo esc_html__( 'View my site', 'getconsentio-cookie-banner' ); ?></a>
+					&middot;
+					<a href="https://getconsentio.com/panel" target="_blank" rel="noopener"><?php echo esc_html__( 'Open my dashboard', 'getconsentio-cookie-banner' ); ?></a>
+				</p>
+			</div>
 		<?php endif; ?>
 
 		<form method="post" action="options.php">
@@ -277,7 +429,8 @@ function consentio_settings_page() {
 				</tr>
 				<tr>
 					<th scope="row"><label for="cs_policy_url"><?php echo esc_html__( 'Cookie policy URL', 'getconsentio-cookie-banner' ); ?></label></th>
-					<td><input name="<?php echo $opt; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>[policy_url]" id="cs_policy_url" type="url" class="regular-text" value="<?php echo esc_attr( $s['policy_url'] ); ?>" placeholder="https://yoursite.com/cookies" /></td>
+					<td><input name="<?php echo $opt; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>[policy_url]" id="cs_policy_url" type="url" class="regular-text" value="<?php echo esc_attr( $s['policy_url'] ); ?>" placeholder="<?php echo esc_attr( function_exists( 'get_privacy_policy_url' ) && get_privacy_policy_url() ? get_privacy_policy_url() : 'https://yoursite.com/cookies' ); ?>" />
+						<p class="description"><?php echo esc_html__( 'Leave empty to use your WordPress privacy policy page.', 'getconsentio-cookie-banner' ); ?></p></td>
 				</tr>
 				<tr>
 					<th scope="row"><label for="cs_region"><?php echo esc_html__( 'Legal region', 'getconsentio-cookie-banner' ); ?></label></th>
@@ -332,7 +485,7 @@ function consentio_settings_page() {
 				</tr>
 				<tr>
 					<th scope="row"><label for="cs_accent"><?php echo esc_html__( 'Accent color', 'getconsentio-cookie-banner' ); ?></label></th>
-					<td><input name="<?php echo $opt; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>[accent]" id="cs_accent" type="text" value="<?php echo esc_attr( $s['accent'] ); ?>" placeholder="#4f46e5" /></td>
+					<td><input name="<?php echo $opt; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>[accent]" id="cs_accent" type="color" value="<?php echo esc_attr( $s['accent'] ); ?>" /></td>
 				</tr>
 				<tr>
 					<th scope="row"><?php echo esc_html__( 'Categories', 'getconsentio-cookie-banner' ); ?></th>
@@ -354,6 +507,10 @@ function consentio_settings_page() {
 		<h2><?php echo esc_html__( 'Cookie declaration', 'getconsentio-cookie-banner' ); ?></h2>
 		<p><?php echo esc_html__( 'Insert the cookie table into any page or post with the shortcode:', 'getconsentio-cookie-banner' ); ?></p>
 		<code>[consentio_cookie_declaration]</code>
+
+		<h2><?php echo esc_html__( 'Cookie settings link', 'getconsentio-cookie-banner' ); ?></h2>
+		<p><?php echo esc_html__( 'Add a link, for example in your footer, so visitors can change or withdraw their consent at any time:', 'getconsentio-cookie-banner' ); ?></p>
+		<code>[consentio_preferences_link]</code>
 	</div>
 	<?php
 }

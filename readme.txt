@@ -4,7 +4,7 @@ Tags: cookies, gdpr, consent, cmp, privacy
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.4
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,6 +24,8 @@ The plugin connects your site to the [GetConsentio](https://getconsentio.com) co
 * **Fast.** Under 9 KB gzipped, loaded with `defer` from a CDN. No jQuery, no extra render-blocking requests.
 * **Speaks your visitors' language.** Spanish, English, French, German, Italian and Portuguese, detected automatically from the visitor's language or country.
 * **Proof of consent.** Consent choices are logged in your GetConsentio dashboard, which is what regulators ask for when they ask for evidence.
+* **Easy withdrawal of consent.** A `[consentio_preferences_link]` shortcode adds a "Cookie settings" link anywhere.
+* **Guided setup.** A 3-step checklist on the settings screen, translated into Spanish, Italian, German, French and Portuguese.
 * **Cookie declaration page.** Add a live, always up to date cookie table to any page with the `[consentio_cookie_declaration]` shortcode.
 * **Your look.** Center or bottom position, light or dark theme, your accent color, your company name and cookie policy link.
 * **Free plan available.** Start for free; upgrade only if you need more sites or features.
@@ -71,6 +73,15 @@ Yes. The banner runs in the browser, so page caching does not affect it. If your
 = Does it work with WooCommerce, Elementor, Divi or Gutenberg? =
 Yes. It uses the standard WordPress script queue, so it works with any theme or page builder.
 
+= The banner does not show on my site. What should I check? =
+1. Make sure you pasted the site key (it starts with `cs_`) under *Settings → GetConsentio* and saved.
+2. Open the site in a private window and clear your page cache / CDN cache.
+3. If you use an optimizer that delays or combines JavaScript, exclude the `consentio` script from it.
+4. The banner is intentionally not loaded inside the Customizer or page-builder editors; check the live site.
+
+= Can visitors change their choice later? =
+Yes. Add the `[consentio_preferences_link]` shortcode (for example in a footer widget or menu) to show a "Cookie settings" link that reopens the banner.
+
 = Can I show the cookie table on a page? =
 Yes. Use the `[consentio_cookie_declaration]` shortcode on any page or post.
 
@@ -98,6 +109,16 @@ This plugin connects to the Consentio consent management service (getconsentio.c
 * **Terms and privacy policy**: [Terms of Service](https://getconsentio.com/legal/terminos), [Privacy Policy](https://getconsentio.com/legal/privacidad).
 
 == Changelog ==
+
+= 1.3.0 =
+* New: Consent Mode v2 is set to "denied" at the very top of the page (GDPR region) so Google tags added by other plugins can never run before the default is in place.
+* New: guided setup on the settings screen (3 steps while no key is set, "Banner active" status once it is), and a redirect to the settings page right after activation.
+* New: `[consentio_preferences_link]` shortcode - a "Cookie settings" link visitors can use to change or withdraw consent at any time.
+* New: admin screen translated into Spanish, Italian, German, French and Portuguese.
+* New: the cookie policy link defaults to your WordPress privacy policy page when left empty.
+* New: native color picker for the accent color; the site key is validated and a clear message appears if it looks wrong.
+* Improved: the banner no longer loads inside the Customizer or the Elementor, Beaver Builder, Divi and Bricks editors.
+* Security: configuration JSON is now encoded with `JSON_HEX_TAG` / `JSON_HEX_AMP`.
 
 = 1.2.4 =
 * Settings page: the "Enter your site key" notice now links straight to the free sign-up so you can get a key in about a minute.

@@ -1,0 +1,139 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: GetConsentio Cookie Banner 1.3.0\n"
+"Language: pt_PT\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Cookie settings"
+msgstr "Definições de cookies"
+
+msgid "That does not look like a valid site key. It starts with cs_ followed by letters and numbers. Copy it again from your GetConsentio dashboard."
+msgstr "Esta chave do site não parece válida. Começa por cs_ seguida de letras e números. Copie-a novamente do seu painel GetConsentio."
+
+msgid "GetConsentio"
+msgstr "GetConsentio"
+
+msgid "Settings"
+msgstr "Definições"
+
+msgid "GetConsentio Cookie Banner"
+msgstr "GetConsentio Cookie Banner"
+
+msgid "Cookie banner with real script blocking, Google Consent Mode v2, multi-language and automatic cookie declaration."
+msgstr "Banner de cookies com bloqueio real de scripts, Google Consent Mode v2, multilingue e declaração de cookies automática."
+
+msgid "Don't have a site key? Create one for free at"
+msgstr "Não tem chave do site? Crie-a gratuitamente em"
+
+msgid "Almost there: 3 quick steps to activate your banner"
+msgstr "Quase pronto: 3 passos rápidos para ativar o seu banner"
+
+msgid "Create your free GetConsentio account (about one minute)"
+msgstr "Crie a sua conta GetConsentio gratuita (cerca de um minuto)"
+
+msgid "Copy your site key (it starts with cs_) from the dashboard."
+msgstr "Copie a chave do seu site (começa por cs_) do painel."
+
+msgid "Paste it below and save. Open your site in a private window to see the banner."
+msgstr "Cole-a abaixo e guarde. Abra o seu site numa janela privada para ver o banner."
+
+msgid "Banner active."
+msgstr "Banner ativo."
+
+msgid "Open your site in a private window to check it."
+msgstr "Abra o seu site numa janela privada para verificar."
+
+msgid "View my site"
+msgstr "Ver o meu site"
+
+msgid "Open my dashboard"
+msgstr "Abrir o meu painel"
+
+msgid "Site key"
+msgstr "Chave do site"
+
+msgid "Your site key from getconsentio.com (starts with cs_)."
+msgstr "A sua chave do site de getconsentio.com (começa por cs_)."
+
+msgid "Company name"
+msgstr "Nome da empresa"
+
+msgid "Cookie policy URL"
+msgstr "URL da política de cookies"
+
+msgid "Leave empty to use your WordPress privacy policy page."
+msgstr "Deixe vazio para usar a página de política de privacidade do WordPress."
+
+msgid "Legal region"
+msgstr "Região legal"
+
+msgid "GDPR / EU (opt-in)"
+msgstr "RGPD / UE (opt-in)"
+
+msgid "US (opt-out)"
+msgstr "EUA (opt-out)"
+
+msgid "Automatic by country"
+msgstr "Automático por país"
+
+msgid "No banner"
+msgstr "Sem banner"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Automatic (visitor's language)"
+msgstr "Automático (idioma do visitante)"
+
+msgid "Position"
+msgstr "Posição"
+
+msgid "Center"
+msgstr "Centro"
+
+msgid "Bottom"
+msgstr "Em baixo"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "Light"
+msgstr "Claro"
+
+msgid "Dark"
+msgstr "Escuro"
+
+msgid "Accent color"
+msgstr "Cor de destaque"
+
+msgid "Categories"
+msgstr "Categorias"
+
+msgid "Analytics"
+msgstr "Análise"
+
+msgid "Marketing"
+msgstr "Marketing"
+
+msgid "Preferences"
+msgstr "Preferências"
+
+msgid "Auto-block"
+msgstr "Bloqueio automático"
+
+msgid "Automatically block known trackers until consent."
+msgstr "Bloqueia automaticamente os rastreadores conhecidos até haver consentimento."
+
+msgid "Cookie declaration"
+msgstr "Declaração de cookies"
+
+msgid "Insert the cookie table into any page or post with the shortcode:"
+msgstr "Insira a tabela de cookies em qualquer página ou artigo com o shortcode:"
+
+msgid "Cookie settings link"
+msgstr "Ligação de definições de cookies"
+
+msgid "Add a link, for example in your footer, so visitors can change or withdraw their consent at any time:"
+msgstr "Adicione uma ligação, por exemplo no rodapé, para que os visitantes possam alterar ou retirar o consentimento a qualquer momento:"
