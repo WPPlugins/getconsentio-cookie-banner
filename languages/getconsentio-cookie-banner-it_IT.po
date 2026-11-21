@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: GetConsentio Cookie Banner 1.4.0\n"
+"Project-Id-Version: GetConsentio Cookie Banner 1.4.1\n"
 "Language: it_IT\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -155,3 +155,21 @@ msgstr "Link impostazioni cookie"
 
 msgid "Add a link, for example in your footer, so visitors can change or withdraw their consent at any time:"
 msgstr "Aggiungi un link, ad esempio nel footer, così i visitatori possono modificare o revocare il consenso in qualsiasi momento:"
+
+msgid "Is GetConsentio working well for you?"
+msgstr "GetConsentio sta funzionando bene per te?"
+
+msgid "Your cookie banner has been running for a couple of weeks. An honest review on WordPress.org takes two minutes and helps other site owners find it."
+msgstr "Il tuo banner cookie è attivo da un paio di settimane. Una recensione sincera su WordPress.org richiede due minuti e aiuta altre persone a trovarlo."
+
+msgid "Leave a review"
+msgstr "Lascia una recensione"
+
+msgid "Maybe later"
+msgstr "Magari più tardi"
+
+msgid "Don't show again"
+msgstr "Non mostrare più"
+
+msgid "Sorry, you are not allowed to do that."
+msgstr "Non hai i permessi per farlo."

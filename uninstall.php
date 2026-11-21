@@ -1,6 +1,6 @@
 <?php
 /**
- * Desinstalación de Consentio: elimina la opción guardada.
+ * Desinstalación de Consentio: elimina las opciones guardadas.
  *
  * @package Consentio
  */
@@ -10,3 +10,4 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 }
 
 delete_option( 'consentio_settings' );
+delete_option( 'consentio_review' );

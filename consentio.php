@@ -3,7 +3,7 @@
  * Plugin Name:       GetConsentio Cookie Banner – GDPR Cookie Consent
  * Plugin URI:        https://getconsentio.com/banner-cookies/wordpress
  * Description:       Lightweight cookie banner with real script blocking, Google Consent Mode v2, multi-language, geo-targeting and cookie declaration. Configure it under Settings → GetConsentio.
- * Version:           1.4.0
+ * Version:           1.4.1
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Consentio
@@ -20,11 +20,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Acceso directo no permitido.
 }
 
-define( 'CONSENTIO_VERSION', '1.4.0' );
+define( 'CONSENTIO_VERSION', '1.4.1' );
 define( 'CONSENTIO_SCRIPT_URL', 'https://getconsentio.com/consentio.min.js' );
 define( 'CONSENTIO_OPTION', 'consentio_settings' );
 define( 'CONSENTIO_SIGNUP_URL', 'https://getconsentio.com/registro?src=wp-plugin' );
 define( 'CONSENTIO_CONNECT_URL', 'https://getconsentio.com' );
+define( 'CONSENTIO_REVIEW_OPTION', 'consentio_review' );
+define( 'CONSENTIO_REVIEW_URL', 'https://wordpress.org/support/plugin/getconsentio-cookie-banner/reviews/#new-post' );
 
 /**
  * Valores por defecto de la configuración.
@@ -436,6 +438,100 @@ function consentio_sanitize( $input ) {
 
 	return $out;
 }
+
+/**
+ * Estado del aviso de reseña: desde cuándo está activo el banner y qué eligió el usuario.
+ *
+ * @return array
+ */
+function consentio_review_state() {
+	$r = get_option( CONSENTIO_REVIEW_OPTION, array() );
+	return wp_parse_args( is_array( $r ) ? $r : array(), array( 'since' => 0, 'snooze' => 0, 'done' => 0 ) );
+}
+
+/**
+ * Indica si toca mostrar el aviso de reseña: banner activo desde hace 14 días,
+ * no descartado ni pospuesto. La primera vez que hay clave solo anota la fecha.
+ *
+ * @return bool
+ */
+function consentio_review_due() {
+	$s = consentio_get_settings();
+	if ( empty( $s['site_key'] ) ) {
+		return false;
+	}
+	$r = consentio_review_state();
+	if ( empty( $r['since'] ) ) {
+		$r['since'] = time();
+		update_option( CONSENTIO_REVIEW_OPTION, $r, false );
+		return false;
+	}
+	if ( ! empty( $r['done'] ) || (int) $r['snooze'] > time() ) {
+		return false;
+	}
+	return ( time() - (int) $r['since'] ) >= 14 * DAY_IN_SECONDS;
+}
+
+/**
+ * Aviso discreto y descartable pidiendo una reseña (solo administradores, solo en
+ * la lista de plugins y en los ajustes del plugin).
+ */
+function consentio_review_notice() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( ! $screen || ! in_array( $screen->id, array( 'plugins', 'settings_page_consentio' ), true ) ) {
+		return;
+	}
+	if ( ! consentio_review_due() ) {
+		return;
+	}
+	$base = admin_url( 'admin-post.php?action=consentio_review' );
+	$link = function ( $choice ) use ( $base ) {
+		return wp_nonce_url( add_query_arg( 'choice', $choice, $base ), 'consentio_review' );
+	};
+	?>
+	<div class="notice notice-info">
+		<p>
+			<strong><?php echo esc_html__( 'Is GetConsentio working well for you?', 'getconsentio-cookie-banner' ); ?></strong>
+			<?php echo esc_html__( 'Your cookie banner has been running for a couple of weeks. An honest review on WordPress.org takes two minutes and helps other site owners find it.', 'getconsentio-cookie-banner' ); ?>
+		</p>
+		<p>
+			<a class="button button-primary" href="<?php echo esc_url( $link( 'rate' ) ); ?>" target="_blank" rel="noopener"><?php echo esc_html__( 'Leave a review', 'getconsentio-cookie-banner' ); ?></a>
+			<a class="button" href="<?php echo esc_url( $link( 'later' ) ); ?>"><?php echo esc_html__( 'Maybe later', 'getconsentio-cookie-banner' ); ?></a>
+			<a href="<?php echo esc_url( $link( 'never' ) ); ?>" style="margin-left:8px"><?php echo esc_html__( "Don't show again", 'getconsentio-cookie-banner' ); ?></a>
+		</p>
+	</div>
+	<?php
+}
+add_action( 'admin_notices', 'consentio_review_notice' );
+
+/**
+ * Guarda la elección del aviso de reseña y redirige (a WordPress.org o de vuelta).
+ */
+function consentio_handle_review_choice() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'getconsentio-cookie-banner' ), 403 );
+	}
+	check_admin_referer( 'consentio_review' );
+	$choice = isset( $_GET['choice'] ) ? sanitize_key( wp_unslash( $_GET['choice'] ) ) : '';
+	$r      = consentio_review_state();
+	if ( 'later' === $choice ) {
+		$r['snooze'] = time() + 30 * DAY_IN_SECONDS;
+	} elseif ( 'rate' === $choice || 'never' === $choice ) {
+		$r['done'] = time();
+	}
+	update_option( CONSENTIO_REVIEW_OPTION, $r, false );
+	if ( 'rate' === $choice ) {
+		wp_redirect( CONSENTIO_REVIEW_URL ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- destino fijo en WordPress.org.
+		exit;
+	}
+	$back = wp_get_referer();
+	wp_safe_redirect( $back ? $back : admin_url( 'options-general.php?page=consentio' ) );
+	exit;
+}
+add_action( 'admin_post_consentio_review', 'consentio_handle_review_choice' );
 
 /**
  * Añade la página de ajustes bajo "Ajustes".

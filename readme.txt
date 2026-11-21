@@ -4,7 +4,7 @@ Tags: cookies, gdpr, consent, cmp, privacy
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -110,6 +110,10 @@ This plugin connects to the Consentio consent management service (getconsentio.c
 * **Terms and privacy policy**: [Terms of Service](https://getconsentio.com/legal/terminos), [Privacy Policy](https://getconsentio.com/legal/privacidad).
 
 == Changelog ==
+
+= 1.4.1 =
+* One-click connect now requires HTTPS on your site (the button is hidden otherwise; you can still paste the key).
+* Added a small, dismissible review reminder shown to administrators after two weeks of use.
 
 = 1.4.0 =
 * New: "Connect with GetConsentio" - create your free account or sign in and your site key is saved in WordPress automatically. No copying and pasting. A random one-time token protects the return trip.
