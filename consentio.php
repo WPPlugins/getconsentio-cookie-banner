@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       GetConsentio Cookie Banner – GDPR Cookie Consent
  * Plugin URI:        https://getconsentio.com/banner-cookies/wordpress
- * Description:       Lightweight cookie banner with real script blocking, Google Consent Mode v2, multi-language, geo-targeting and cookie declaration. Configure it under Settings → GetConsentio.
- * Version:           1.4.1
+ * Description:       Cookie banner that works as soon as you activate it: real script blocking, Google Consent Mode v2 and 6 languages. No account needed. Customize it under Settings → GetConsentio.
+ * Version:           1.5.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Consentio
@@ -20,12 +20,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Acceso directo no permitido.
 }
 
-define( 'CONSENTIO_VERSION', '1.4.1' );
+define( 'CONSENTIO_VERSION', '1.5.0' );
 define( 'CONSENTIO_SCRIPT_URL', 'https://getconsentio.com/consentio.min.js' );
 define( 'CONSENTIO_OPTION', 'consentio_settings' );
 define( 'CONSENTIO_SIGNUP_URL', 'https://getconsentio.com/registro?src=wp-plugin' );
 define( 'CONSENTIO_CONNECT_URL', 'https://getconsentio.com' );
 define( 'CONSENTIO_REVIEW_OPTION', 'consentio_review' );
+define( 'CONSENTIO_PLAN_OPTION', 'consentio_plan' );
+define( 'CONSENTIO_CONFIG_URL', 'https://getconsentio.com/api/public/banner-config' );
 define( 'CONSENTIO_REVIEW_URL', 'https://wordpress.org/support/plugin/getconsentio-cookie-banner/reviews/#new-post' );
 
 /**
@@ -99,6 +101,121 @@ function consentio_maybe_redirect_after_activation() {
 add_action( 'admin_init', 'consentio_maybe_redirect_after_activation' );
 
 /**
+ * Indica si el sitio está conectado a una cuenta de GetConsentio (tiene clave de sitio).
+ * Sin cuenta el banner funciona en modo básico: script local, sin peticiones externas.
+ *
+ * @param array $s Ajustes.
+ * @return bool
+ */
+function consentio_is_connected( $s ) {
+	return ! empty( $s['site_key'] );
+}
+
+/**
+ * Plan de la cuenta conectada: "paid", "free" o "" (sin cuenta o aún sin comprobar).
+ * Se guarda lo último que respondió GetConsentio; nunca se consulta al cargar la web pública.
+ *
+ * @param array $s Ajustes.
+ * @return string
+ */
+function consentio_plan( $s ) {
+	if ( ! consentio_is_connected( $s ) ) {
+		return '';
+	}
+	$p = get_option( CONSENTIO_PLAN_OPTION, array() );
+	if ( ! is_array( $p ) || empty( $p['key'] ) || $p['key'] !== $s['site_key'] || empty( $p['plan'] ) ) {
+		return '';
+	}
+	return 'paid' === $p['plan'] ? 'paid' : 'free';
+}
+
+/**
+ * Pregunta a GetConsentio si la cuenta conectada es de pago (sin marca) y lo guarda.
+ * Solo se ejecuta en el panel de administración o por cron, y solo si hay cuenta conectada.
+ *
+ * @param bool $force Consultar aunque el dato sea reciente.
+ */
+function consentio_refresh_plan( $force = false ) {
+	$s = consentio_get_settings();
+	if ( ! consentio_is_connected( $s ) ) {
+		delete_option( CONSENTIO_PLAN_OPTION );
+		return;
+	}
+	$p = get_option( CONSENTIO_PLAN_OPTION, array() );
+	if ( ! $force && is_array( $p ) && isset( $p['key'], $p['checked'] ) && $p['key'] === $s['site_key'] && ( time() - (int) $p['checked'] ) < 12 * HOUR_IN_SECONDS ) {
+		return;
+	}
+	$plan = ( is_array( $p ) && isset( $p['key'], $p['plan'] ) && $p['key'] === $s['site_key'] ) ? $p['plan'] : '';
+	$res  = wp_remote_get( add_query_arg( 'siteKey', rawurlencode( $s['site_key'] ), CONSENTIO_CONFIG_URL ), array( 'timeout' => 5 ) );
+	if ( ! is_wp_error( $res ) && 200 === (int) wp_remote_retrieve_response_code( $res ) ) {
+		$data = json_decode( wp_remote_retrieve_body( $res ), true );
+		if ( is_array( $data ) && array_key_exists( 'branding', $data ) ) {
+			$plan = ( false === $data['branding'] ) ? 'paid' : 'free';
+		}
+	}
+	// Si la consulta falla se conserva el último dato conocido y se reintenta más tarde.
+	update_option(
+		CONSENTIO_PLAN_OPTION,
+		array(
+			'key'     => $s['site_key'],
+			'plan'    => $plan,
+			'checked' => time(),
+		),
+		true
+	);
+}
+add_action( 'consentio_refresh_plan_event', 'consentio_refresh_plan' );
+
+/**
+ * Mantiene el plan al día: al abrir los ajustes del plugin y una vez al día por cron.
+ */
+function consentio_maybe_refresh_plan() {
+	if ( ! wp_next_scheduled( 'consentio_refresh_plan_event' ) ) {
+		wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'consentio_refresh_plan_event' );
+	}
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- solo lectura del nombre de la pantalla.
+	if ( isset( $_GET['page'] ) && 'consentio' === $_GET['page'] && current_user_can( 'manage_options' ) ) {
+		// Recién conectado o recién guardado: se comprueba al momento.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		consentio_refresh_plan( isset( $_GET['consentio_connected'] ) || isset( $_GET['settings-updated'] ) );
+	}
+}
+add_action( 'admin_init', 'consentio_maybe_refresh_plan', 20 );
+
+/**
+ * Al desactivar el plugin se retira la tarea programada.
+ */
+function consentio_on_deactivate() {
+	wp_clear_scheduled_hook( 'consentio_refresh_plan_event' );
+}
+register_deactivation_hook( __FILE__, 'consentio_on_deactivate' );
+
+/**
+ * URL de la página de planes en el idioma del usuario.
+ *
+ * @return string
+ */
+function consentio_pricing_url() {
+	$lang   = substr( (string) get_user_locale(), 0, 2 );
+	$prefix = in_array( $lang, array( 'en', 'de', 'fr', 'it', 'pt' ), true ) ? '/' . $lang : '';
+	return CONSENTIO_CONNECT_URL . $prefix . '/precios?src=wp-plugin';
+}
+
+/**
+ * Región legal efectiva. "Automático por país" necesita la API de GetConsentio;
+ * sin cuenta se aplica el régimen más estricto (RGPD, opt-in).
+ *
+ * @param array $s Ajustes.
+ * @return string
+ */
+function consentio_effective_region( $s ) {
+	if ( 'auto' === $s['region'] && ! consentio_is_connected( $s ) ) {
+		return 'gdpr';
+	}
+	return $s['region'];
+}
+
+/**
  * Indica si el banner debe cargarse en la petición actual.
  * No se carga en el personalizador ni en los editores/vistas previas de constructores de páginas.
  *
@@ -139,7 +256,7 @@ function consentio_policy_url( $s ) {
  */
 function consentio_print_consent_default() {
 	$s = consentio_get_settings();
-	if ( empty( $s['site_key'] ) || 'gdpr' !== $s['region'] || ! consentio_should_load() ) {
+	if ( 'gdpr' !== consentio_effective_region( $s ) || ! consentio_should_load() ) {
 		return;
 	}
 	$js = '(function(){window.dataLayer=window.dataLayer||[];function g(){window.dataLayer.push(arguments);}'
@@ -160,27 +277,38 @@ add_action( 'wp_head', 'consentio_print_consent_default', -1000 );
  */
 function consentio_enqueue_banner() {
 	$s = consentio_get_settings();
-	if ( empty( $s['site_key'] ) || ! consentio_should_load() ) {
-		return; // Sin clave de sitio (o en vistas previas del editor) no encolamos nada.
+	if ( 'off' === $s['region'] || ! consentio_should_load() ) {
+		return; // Banner desactivado, o vistas previas del editor.
 	}
 
-	wp_register_script( 'consentio', CONSENTIO_SCRIPT_URL, array(), CONSENTIO_VERSION, false );
+	// Con cuenta: script servido por GetConsentio (registro de consentimientos, estadísticas).
+	// Sin cuenta: copia incluida en el plugin; no se hace ninguna petición externa.
+	$connected = consentio_is_connected( $s );
+	$src       = $connected ? CONSENTIO_SCRIPT_URL : plugins_url( 'assets/consentio.min.js', __FILE__ );
+	wp_register_script( 'consentio', $src, array(), CONSENTIO_VERSION, false );
 
 	$config = array(
-		'siteKey'     => $s['site_key'],
 		'company'     => $s['company'],
 		'policyUrl'   => consentio_policy_url( $s ),
 		'position'    => $s['position'],
 		'theme'       => $s['theme'],
 		'accentColor' => $s['accent'],
-		'locale'      => $s['locale'],
-		'region'      => $s['region'],
+		'locale'      => ( 'geo' === $s['locale'] && ! $connected ) ? 'auto' : $s['locale'],
+		'region'      => consentio_effective_region( $s ),
 		'categories'  => array(
 			'analytics'   => (bool) $s['analytics'],
 			'marketing'   => (bool) $s['marketing'],
 			'preferences' => (bool) $s['preferences'],
 		),
 	);
+	if ( $connected ) {
+		$config['siteKey'] = $s['site_key'];
+		if ( 'paid' === consentio_plan( $s ) ) {
+			$config['branding'] = false; // Planes de pago: banner sin marca.
+		}
+	} else {
+		$config['branding'] = false; // Sin enlaces de crédito en la web pública.
+	}
 	if ( ! empty( $s['autoblock'] ) ) {
 		$config['autoBlock'] = true;
 	}
@@ -457,7 +585,7 @@ function consentio_review_state() {
  */
 function consentio_review_due() {
 	$s = consentio_get_settings();
-	if ( empty( $s['site_key'] ) ) {
+	if ( 'off' === $s['region'] ) {
 		return false;
 	}
 	$r = consentio_review_state();
@@ -556,6 +684,9 @@ add_action( 'admin_menu', 'consentio_admin_menu' );
 function consentio_action_links( $links ) {
 	$url = admin_url( 'options-general.php?page=consentio' );
 	array_unshift( $links, '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'getconsentio-cookie-banner' ) . '</a>' );
+	if ( 'free' === consentio_plan( consentio_get_settings() ) ) {
+		$links[] = '<a href="' . esc_url( consentio_pricing_url() ) . '" target="_blank" rel="noopener" style="font-weight:600">' . esc_html__( 'Upgrade to Pro', 'getconsentio-cookie-banner' ) . '</a>';
+	}
 	return $links;
 }
 add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'consentio_action_links' );
@@ -574,8 +705,6 @@ function consentio_settings_page() {
 		<h1><?php echo esc_html__( 'GetConsentio Cookie Banner', 'getconsentio-cookie-banner' ); ?></h1>
 		<p>
 			<?php echo esc_html__( 'Cookie banner with real script blocking, Google Consent Mode v2, multi-language and automatic cookie declaration.', 'getconsentio-cookie-banner' ); ?>
-			<?php echo esc_html__( "Don't have a site key? Create one for free at", 'getconsentio-cookie-banner' ); ?>
-			<a href="<?php echo esc_url( CONSENTIO_SIGNUP_URL ); ?>" target="_blank" rel="noopener">getconsentio.com</a>.
 		</p>
 
 		<?php // phpcs:disable WordPress.Security.NonceVerification.Recommended ?>
@@ -586,23 +715,30 @@ function consentio_settings_page() {
 		<?php endif; ?>
 		<?php // phpcs:enable WordPress.Security.NonceVerification.Recommended ?>
 
-		<?php if ( empty( $s['site_key'] ) ) : ?>
-			<?php $connect_url = consentio_connect_url(); ?>
-			<?php if ( $connect_url ) : ?>
-				<div class="notice notice-info inline">
-					<p><strong><?php echo esc_html__( 'The easiest way: connect in one click', 'getconsentio-cookie-banner' ); ?></strong></p>
-					<p><?php echo esc_html__( 'Create your free account or sign in, and we will connect this site automatically. No copying and pasting.', 'getconsentio-cookie-banner' ); ?></p>
-					<p><a class="button button-primary button-hero" href="<?php echo esc_url( $connect_url ); ?>"><?php echo esc_html__( 'Connect with GetConsentio', 'getconsentio-cookie-banner' ); ?></a></p>
-					<p class="description"><?php echo esc_html__( 'Or set it up manually:', 'getconsentio-cookie-banner' ); ?></p>
-				</div>
-			<?php endif; ?>
+		<?php if ( 'off' === $s['region'] ) : ?>
 			<div class="notice notice-warning inline">
-				<p><strong><?php echo esc_html__( 'Almost there: 3 quick steps to activate your banner', 'getconsentio-cookie-banner' ); ?></strong></p>
-				<ol>
-					<li><a href="<?php echo esc_url( CONSENTIO_SIGNUP_URL ); ?>" target="_blank" rel="noopener"><?php echo esc_html__( 'Create your free GetConsentio account (about one minute)', 'getconsentio-cookie-banner' ); ?></a></li>
-					<li><?php echo esc_html__( 'Copy your site key (it starts with cs_) from the dashboard.', 'getconsentio-cookie-banner' ); ?></li>
-					<li><?php echo esc_html__( 'Paste it below and save. Open your site in a private window to see the banner.', 'getconsentio-cookie-banner' ); ?></li>
-				</ol>
+				<p><strong><?php echo esc_html__( 'The banner is turned off.', 'getconsentio-cookie-banner' ); ?></strong> <?php echo esc_html__( 'Choose a legal region below to show it again.', 'getconsentio-cookie-banner' ); ?></p>
+			</div>
+		<?php elseif ( ! consentio_is_connected( $s ) ) : ?>
+			<?php $connect_url = consentio_connect_url(); ?>
+			<div class="notice notice-success inline">
+				<p>
+					<strong><?php echo esc_html__( 'Your banner is already active.', 'getconsentio-cookie-banner' ); ?></strong>
+					<?php echo esc_html__( 'It works without an account: nothing is sent to external servers and each choice is stored in the visitor\'s browser.', 'getconsentio-cookie-banner' ); ?>
+					<a href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener"><?php echo esc_html__( 'View my site', 'getconsentio-cookie-banner' ); ?></a>
+				</p>
+			</div>
+			<div class="notice notice-info inline">
+				<p><strong><?php echo esc_html__( 'Optional: connect a free GetConsentio account', 'getconsentio-cookie-banner' ); ?></strong></p>
+				<p><?php echo esc_html__( 'It adds a record of every consent (the proof GDPR asks you to keep), statistics, the automatic cookie declaration and rules by visitor country.', 'getconsentio-cookie-banner' ); ?></p>
+				<?php if ( $connect_url ) : ?>
+					<p><a class="button button-primary" href="<?php echo esc_url( $connect_url ); ?>"><?php echo esc_html__( 'Connect with GetConsentio', 'getconsentio-cookie-banner' ); ?></a></p>
+				<?php endif; ?>
+				<p class="description">
+					<?php echo esc_html__( 'Prefer to do it by hand?', 'getconsentio-cookie-banner' ); ?>
+					<a href="<?php echo esc_url( CONSENTIO_SIGNUP_URL ); ?>" target="_blank" rel="noopener"><?php echo esc_html__( 'Create your free GetConsentio account (about one minute)', 'getconsentio-cookie-banner' ); ?></a>
+					<?php echo esc_html__( 'and paste your site key below.', 'getconsentio-cookie-banner' ); ?>
+				</p>
 			</div>
 		<?php else : ?>
 			<div class="notice notice-success inline">
@@ -614,6 +750,23 @@ function consentio_settings_page() {
 					<a href="https://getconsentio.com/panel" target="_blank" rel="noopener"><?php echo esc_html__( 'Open my dashboard', 'getconsentio-cookie-banner' ); ?></a>
 				</p>
 			</div>
+			<?php $plan = consentio_plan( $s ); ?>
+			<?php if ( 'free' === $plan ) : ?>
+				<div class="notice notice-info inline">
+					<p><strong><?php echo esc_html__( 'Running a business site? Go Pro for 9 € a month', 'getconsentio-cookie-banner' ); ?></strong></p>
+					<ul style="list-style:disc;margin-left:20px">
+						<li><?php echo esc_html__( 'Remove the "Powered by Consentio" line your visitors see on the banner, and add your own logo.', 'getconsentio-cookie-banner' ); ?></li>
+						<li><?php echo esc_html__( 'Download a PDF compliance report and a legal pack to hand to clients, auditors or authorities.', 'getconsentio-cookie-banner' ); ?></li>
+						<li><?php echo esc_html__( 'Use it on up to 3 websites for the same price, with no traffic limits.', 'getconsentio-cookie-banner' ); ?></li>
+					</ul>
+					<p>
+						<a class="button button-primary" href="<?php echo esc_url( consentio_pricing_url() ); ?>" target="_blank" rel="noopener"><?php echo esc_html__( 'See Pro plans', 'getconsentio-cookie-banner' ); ?></a>
+						<span class="description" style="margin-left:8px"><?php echo esc_html__( 'No contract. Cancel whenever you want.', 'getconsentio-cookie-banner' ); ?></span>
+					</p>
+				</div>
+			<?php elseif ( 'paid' === $plan ) : ?>
+				<p class="description"><?php echo esc_html__( 'Paid plan active: your banner is shown without GetConsentio branding.', 'getconsentio-cookie-banner' ); ?></p>
+			<?php endif; ?>
 		<?php endif; ?>
 
 		<form method="post" action="options.php">
@@ -623,7 +776,7 @@ function consentio_settings_page() {
 					<th scope="row"><label for="cs_site_key"><?php echo esc_html__( 'Site key', 'getconsentio-cookie-banner' ); ?></label></th>
 					<td>
 						<input name="<?php echo $opt; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- constante ya escapada arriba. ?>[site_key]" id="cs_site_key" type="text" class="regular-text" value="<?php echo esc_attr( $s['site_key'] ); ?>" placeholder="cs_xxxxxxxx" />
-						<p class="description"><?php echo esc_html__( 'Your site key from getconsentio.com (starts with cs_).', 'getconsentio-cookie-banner' ); ?></p>
+						<p class="description"><?php echo esc_html__( 'Optional. Your site key from getconsentio.com (starts with cs_).', 'getconsentio-cookie-banner' ); ?></p>
 					</td>
 				</tr>
 				<tr>
@@ -644,6 +797,9 @@ function consentio_settings_page() {
 							<option value="auto" <?php selected( $s['region'], 'auto' ); ?>><?php echo esc_html__( 'Automatic by country', 'getconsentio-cookie-banner' ); ?></option>
 							<option value="off" <?php selected( $s['region'], 'off' ); ?>><?php echo esc_html__( 'No banner', 'getconsentio-cookie-banner' ); ?></option>
 						</select>
+						<?php if ( ! consentio_is_connected( $s ) ) : ?>
+							<p class="description"><?php echo esc_html__( '"Automatic by country" needs a connected account; without one, GDPR (opt-in) is applied to everyone.', 'getconsentio-cookie-banner' ); ?></p>
+						<?php endif; ?>
 					</td>
 				</tr>
 				<tr>

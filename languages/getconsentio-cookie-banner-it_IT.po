@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: GetConsentio Cookie Banner 1.4.1\n"
+"Project-Id-Version: GetConsentio Cookie Banner 1.5.0\n"
 "Language: it_IT\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -24,38 +24,17 @@ msgstr "GetConsentio Cookie Banner"
 msgid "Cookie banner with real script blocking, Google Consent Mode v2, multi-language and automatic cookie declaration."
 msgstr "Banner cookie con blocco reale degli script, Google Consent Mode v2, multilingua e dichiarazione dei cookie automatica."
 
-msgid "Don't have a site key? Create one for free at"
-msgstr "Non hai una chiave del sito? Creala gratis su"
-
 msgid "Connected! Your site key was saved and the banner is now active."
 msgstr "Collegato! La chiave del sito è stata salvata e il banner è ora attivo."
 
 msgid "The connection could not be verified. Please try again or paste your site key manually."
 msgstr "Non è stato possibile verificare il collegamento. Riprova o incolla manualmente la chiave del sito."
 
-msgid "The easiest way: connect in one click"
-msgstr "Il modo più semplice: collega con un clic"
-
-msgid "Create your free account or sign in, and we will connect this site automatically. No copying and pasting."
-msgstr "Crea il tuo account gratuito o accedi e collegheremo questo sito automaticamente. Senza copiare e incollare."
-
 msgid "Connect with GetConsentio"
 msgstr "Collega con GetConsentio"
 
-msgid "Or set it up manually:"
-msgstr "Oppure configuralo manualmente:"
-
-msgid "Almost there: 3 quick steps to activate your banner"
-msgstr "Quasi fatto: 3 passaggi rapidi per attivare il banner"
-
 msgid "Create your free GetConsentio account (about one minute)"
 msgstr "Crea il tuo account GetConsentio gratuito (circa un minuto)"
-
-msgid "Copy your site key (it starts with cs_) from the dashboard."
-msgstr "Copia la chiave del sito (inizia con cs_) dalla dashboard."
-
-msgid "Paste it below and save. Open your site in a private window to see the banner."
-msgstr "Incollala qui sotto e salva. Apri il sito in una finestra privata per vedere il banner."
 
 msgid "Banner active."
 msgstr "Banner attivo."
@@ -71,9 +50,6 @@ msgstr "Apri la mia dashboard"
 
 msgid "Site key"
 msgstr "Chiave del sito"
-
-msgid "Your site key from getconsentio.com (starts with cs_)."
-msgstr "La tua chiave del sito da getconsentio.com (inizia con cs_)."
 
 msgid "Company name"
 msgstr "Nome dell'azienda"
@@ -173,3 +149,57 @@ msgstr "Non mostrare più"
 
 msgid "Sorry, you are not allowed to do that."
 msgstr "Non hai i permessi per farlo."
+
+msgid "The banner is turned off."
+msgstr "Il banner è disattivato."
+
+msgid "Choose a legal region below to show it again."
+msgstr "Scegli una regione legale qui sotto per mostrarlo di nuovo."
+
+msgid "Your banner is already active."
+msgstr "Il tuo banner è già attivo."
+
+msgid "It works without an account: nothing is sent to external servers and each choice is stored in the visitor's browser."
+msgstr "Funziona senza account: nulla viene inviato a server esterni e ogni scelta resta nel browser del visitatore."
+
+msgid "Optional: connect a free GetConsentio account"
+msgstr "Facoltativo: collega un account GetConsentio gratuito"
+
+msgid "It adds a record of every consent (the proof GDPR asks you to keep), statistics, the automatic cookie declaration and rules by visitor country."
+msgstr "Aggiunge un registro di ogni consenso (la prova che il GDPR ti chiede di conservare), statistiche, la dichiarazione dei cookie automatica e regole in base al paese del visitatore."
+
+msgid "Prefer to do it by hand?"
+msgstr "Preferisci farlo a mano?"
+
+msgid "and paste your site key below."
+msgstr "e incolla la chiave del sito qui sotto."
+
+msgid "Optional. Your site key from getconsentio.com (starts with cs_)."
+msgstr "Facoltativo. La tua chiave del sito da getconsentio.com (inizia con cs_)."
+
+msgid "\"Automatic by country\" needs a connected account; without one, GDPR (opt-in) is applied to everyone."
+msgstr "«Automatico per paese» richiede un account collegato; senza, il GDPR (opt-in) si applica a tutti."
+
+msgid "Upgrade to Pro"
+msgstr "Passa a Pro"
+
+msgid "Running a business site? Go Pro for 9 € a month"
+msgstr "È il sito della tua attività? Passa a Pro per 9 € al mese"
+
+msgid "Remove the \"Powered by Consentio\" line your visitors see on the banner, and add your own logo."
+msgstr "Rimuovi la scritta «Powered by Consentio» che i visitatori vedono sul banner e aggiungi il tuo logo."
+
+msgid "Download a PDF compliance report and a legal pack to hand to clients, auditors or authorities."
+msgstr "Scarica un report di conformità in PDF e un pacchetto legale da consegnare a clienti, revisori o autorità."
+
+msgid "Use it on up to 3 websites for the same price, with no traffic limits."
+msgstr "Usalo su un massimo di 3 siti allo stesso prezzo, senza limiti di traffico."
+
+msgid "See Pro plans"
+msgstr "Vedi i piani Pro"
+
+msgid "No contract. Cancel whenever you want."
+msgstr "Senza vincoli. Disdici quando vuoi."
+
+msgid "Paid plan active: your banner is shown without GetConsentio branding."
+msgstr "Piano a pagamento attivo: il banner è mostrato senza il marchio GetConsentio."

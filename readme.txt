@@ -4,32 +4,33 @@ Tags: cookies, gdpr, consent, cmp, privacy
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.1
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-GDPR cookie banner with real script blocking, Google Consent Mode v2 and 6 languages. Under 9 KB, free plan, set up in 2 minutes.
+GDPR cookie banner that works the moment you activate it. Real script blocking, Google Consent Mode v2, 6 languages. No account needed.
 
 == Description ==
 
-**Get a GDPR / ePrivacy cookie banner running on your WordPress site in two minutes, without slowing it down.** GetConsentio loads a script of under 9 KB (gzipped) with `defer`, so your Core Web Vitals stay green, and it blocks analytics and advertising scripts until the visitor actually consents.
+**Activate the plugin and your GDPR / ePrivacy cookie banner is live. No account, no wizard, no external requests.** The banner script is about 10 KB gzipped, ships inside the plugin and loads with `defer`, so your Core Web Vitals stay green, and it can block analytics and advertising scripts until the visitor actually consents.
 
-The plugin connects your site to the [GetConsentio](https://getconsentio.com) consent management service. Create a free site key, paste it under *Settings → GetConsentio*, and the banner is live. Full documentation: [getconsentio.com/docs](https://getconsentio.com/docs).
+Want more? Optionally connect a free [GetConsentio](https://getconsentio.com) account in one click to add a record of every consent (the proof GDPR asks you to keep), statistics, an automatic cookie declaration and rules by visitor country. Full documentation: [getconsentio.com/docs](https://getconsentio.com/docs).
 
 = Why site owners choose GetConsentio =
 
 * **Prior consent that really works (opt-in).** Optional auto-block holds back known trackers until the visitor accepts, so you are not just showing a banner while cookies are already set.
 * **Google Consent Mode v2.** All four signals (`ad_storage`, `analytics_storage`, `ad_user_data`, `ad_personalization`) are set before your Google tags fire. Google Consent Mode is a Google feature; this plugin is not affiliated with or endorsed by Google.
-* **EU opt-in and US opt-out.** Choose GDPR (opt-in), US-style opt-out, or let the country decide automatically.
-* **Fast.** Under 9 KB gzipped, loaded with `defer` from a CDN. No jQuery, no extra render-blocking requests.
-* **Speaks your visitors' language.** Spanish, English, French, German, Italian and Portuguese, detected automatically from the visitor's language or country.
-* **Proof of consent.** Consent choices are logged in your GetConsentio dashboard, which is what regulators ask for when they ask for evidence.
+* **Works out of the box.** The banner appears as soon as you activate the plugin, using your site name and your WordPress privacy policy page. No account required.
+* **Private by default.** Without an account nothing is sent to external servers: the script is served from your own site and each choice stays in the visitor's browser.
+* **EU opt-in and US opt-out.** Choose GDPR (opt-in) or US-style opt-out, or let the country decide automatically (connected account).
+* **Fast.** About 10 KB gzipped, loaded with `defer`. No jQuery, no extra render-blocking requests.
+* **Speaks your visitors' language.** Spanish, English, French, German, Italian and Portuguese, detected automatically from the visitor's browser language (or country, with a connected account).
+* **Proof of consent (connected account).** Consent choices are logged in your GetConsentio dashboard, which is what regulators ask for when they ask for evidence.
 * **Easy withdrawal of consent.** A `[consentio_preferences_link]` shortcode adds a "Cookie settings" link anywhere.
-* **One-click connection.** Connect with your GetConsentio account without copying keys around.
-* **Guided setup.** A 3-step checklist on the settings screen, translated into Spanish, Italian, German, French and Portuguese.
-* **Cookie declaration page.** Add a live, always up to date cookie table to any page with the `[consentio_cookie_declaration]` shortcode.
+* **One-click connection.** Connect a GetConsentio account without copying keys around. Settings screen translated into Spanish, Italian, German, French and Portuguese.
+* **Cookie declaration page (connected account).** Add a live, always up to date cookie table to any page with the `[consentio_cookie_declaration]` shortcode.
 * **Your look.** Center or bottom position, light or dark theme, your accent color, your company name and cookie policy link.
-* **Free plan available.** Start for free; upgrade only if you need more sites or features.
+* **Free.** The banner is free without an account, and the GetConsentio account has a free plan; upgrade only if you need more sites or features.
 
 = Works with your stack =
 
@@ -47,17 +48,20 @@ A cookie banner helps with compliance but does not by itself make a site complia
 
 1. Upload the `getconsentio-cookie-banner` folder to `/wp-content/plugins/`, or install it from *Plugins → Add New*.
 2. Activate the plugin.
-3. Go to *Settings → GetConsentio* and click **Connect with GetConsentio**: create your free account (or sign in) and the site key is saved for you. Prefer to do it by hand? Create a key at [getconsentio.com](https://getconsentio.com/registro?src=wp-plugin) and paste it.
-4. Set company name, cookie policy URL, region, language, position, theme and color. Save.
-5. Open your site in a private window: the banner appears. Optional: add `[consentio_cookie_declaration]` to your cookie policy page.
+3. That's it: the banner is already showing on your site. Open it in a private window to see it.
+4. Optional: under *Settings → GetConsentio* set company name, cookie policy URL, region, language, position, theme and color.
+5. Optional: click **Connect with GetConsentio** to add consent records, statistics and the cookie declaration (`[consentio_cookie_declaration]`). Prefer to do it by hand? Create a key at [getconsentio.com](https://getconsentio.com/registro?src=wp-plugin) and paste it.
 
 == Frequently Asked Questions ==
 
 = Do I need a GetConsentio account? =
-Yes. You need a site key (a free plan is available) so the banner can log consents. Creating it takes about a minute at getconsentio.com.
+No. The banner works as soon as you activate the plugin, with no account and no external requests. A free GetConsentio account is optional: it adds a server-side record of each consent (proof of consent), statistics, the automatic cookie declaration and rules by visitor country.
+
+= What is the difference between using it with and without an account? =
+Without an account the banner, script blocking and Consent Mode v2 all work, and each visitor's choice is stored only in their own browser. With an account, each consent is also recorded in your GetConsentio dashboard so you can demonstrate it later, which GDPR expects you to be able to do.
 
 = Is it GDPR compliant? =
-It implements prior consent (opt-in) with real script blocking, granular categories, easy withdrawal and a log of each consent. Compliance also depends on your cookie policy and how you configure your tags; this is not legal advice.
+It implements prior consent (opt-in) with real script blocking, granular categories and easy withdrawal, plus a log of each consent when you connect an account. Compliance also depends on your cookie policy and how you configure your tags; this is not legal advice.
 
 = Does it support Google Consent Mode v2? =
 Yes, with all four consent signals, set before Google tags load. Required for Google Ads and GA4 audiences in the EEA.
@@ -66,7 +70,7 @@ Yes, with all four consent signals, set before Google tags load. Required for Go
 Enable *Auto-block* in the settings and known trackers are held back until the visitor accepts the relevant category.
 
 = Will it slow down my site? =
-No. The script is under 9 KB gzipped, served from a CDN and loaded with `defer`.
+No. The script is about 10 KB gzipped and loaded with `defer`.
 
 = Does it work with caching plugins (WP Rocket, LiteSpeed Cache, W3 Total Cache)? =
 Yes. The banner runs in the browser, so page caching does not affect it. If your optimizer delays or combines JavaScript, exclude the `consentio` script from delay/minify so the banner loads before your analytics tags.
@@ -75,7 +79,7 @@ Yes. The banner runs in the browser, so page caching does not affect it. If your
 Yes. It uses the standard WordPress script queue, so it works with any theme or page builder.
 
 = The banner does not show on my site. What should I check? =
-1. Make sure you pasted the site key (it starts with `cs_`) under *Settings → GetConsentio* and saved.
+1. Under *Settings → GetConsentio*, make sure *Legal region* is not set to "No banner". If you already accepted or rejected, the banner will not show again: use a private window.
 2. Open the site in a private window and clear your page cache / CDN cache.
 3. If you use an optimizer that delays or combines JavaScript, exclude the `consentio` script from it.
 4. The banner is intentionally not loaded inside the Customizer or page-builder editors; check the live site.
@@ -84,10 +88,10 @@ Yes. It uses the standard WordPress script queue, so it works with any theme or 
 Yes. Add the `[consentio_preferences_link]` shortcode (for example in a footer widget or menu) to show a "Cookie settings" link that reopens the banner.
 
 = Can I show the cookie table on a page? =
-Yes. Use the `[consentio_cookie_declaration]` shortcode on any page or post.
+Yes, with a connected account. Use the `[consentio_cookie_declaration]` shortcode on any page or post.
 
 = Can I change the language or show it by country? =
-Yes. Choose a fixed language, the visitor's browser language, or automatic by country.
+Yes. Choose a fixed language or the visitor's browser language. Automatic by country needs a connected account.
 
 = What happens to my settings if I uninstall the plugin? =
 The plugin removes its saved settings on uninstall. Consent records stay in your GetConsentio account, where you can export them.
@@ -103,13 +107,21 @@ Use the support forum here, or write to hello@getconsentio.com.
 
 == External services ==
 
-This plugin connects to the Consentio consent management service (getconsentio.com) to display the cookie banner and record visitor consent. This is the same service the plugin is built for — it does not work without it.
+**Without an account (default)** the plugin does not contact any external service. The banner script is served from your own site (`assets/consentio.min.js`, readable source in `assets/consentio.js`) and consent choices are stored only in the visitor's browser.
 
-* **What it is and what it's used for**: Consentio is a cookie consent banner (CMP) that shows visitors the consent choices, applies Google Consent Mode v2 signals, and (if enabled) blocks non-essential scripts until the visitor consents.
-* **What data is sent and when**: on every page load, the plugin loads a script from `https://getconsentio.com/consentio.min.js`, configured with the site key and settings you enter under *Settings → GetConsentio* (company name, cookie policy URL, region, language, position, theme, categories). Once the visitor makes a choice, that choice (and, depending on your plan, technical data such as IP-derived country and browser user agent) is sent to and stored by getconsentio.com to keep a record of consent, as required by GDPR/CCPA and similar laws.
+**If you choose to connect a GetConsentio account** (by clicking "Connect with GetConsentio" or pasting a site key), the plugin uses the Consentio consent management service (getconsentio.com):
+
+* **What it is and what it's used for**: Consentio is a cookie consent banner (CMP) service that keeps a record of each consent, statistics and the cookie declaration for your site.
+* **What data is sent and when**: from that moment, on every page load the banner script is loaded from `https://getconsentio.com/consentio.min.js`, configured with the site key and settings you enter under *Settings → GetConsentio* (company name, cookie policy URL, region, language, position, theme, categories). Once the visitor makes a choice, that choice (and, depending on your plan, technical data such as IP-derived country and browser user agent) is sent to and stored by getconsentio.com to keep a record of consent, as required by GDPR/CCPA and similar laws. While an account is connected, WordPress also asks getconsentio.com about once a day (sending only the site key) whether the account is on a paid plan, so the banner can be shown without GetConsentio branding. When you click "Connect with GetConsentio", your site's domain and the address of the plugin settings page are sent to getconsentio.com so the key can be returned to your site.
 * **Terms and privacy policy**: [Terms of Service](https://getconsentio.com/legal/terminos), [Privacy Policy](https://getconsentio.com/legal/privacidad).
 
 == Changelog ==
+
+= 1.5.0 =
+* New: the banner works as soon as you activate the plugin. No account needed and no external requests: the script is bundled with the plugin and choices are stored in the visitor's browser.
+* Fix: sites connected to a paid GetConsentio plan now show the banner without the "Powered by Consentio" line.
+* The GetConsentio account is now optional. Connect it to add consent records, statistics, the cookie declaration and rules by visitor country.
+* Note for sites that had the plugin active without a site key: the banner will now be shown. Set *Legal region* to "No banner" if you do not want it yet.
 
 = 1.4.1 =
 * One-click connect now requires HTTPS on your site (the button is hidden otherwise; you can still paste the key).
@@ -155,3 +167,8 @@ This plugin connects to the Consentio consent management service (getconsentio.c
 
 = 1.0.0 =
 * First release: settings (site key, company, policy, region, language, position, theme, color, categories and auto-block), cookie declaration shortcode, and early injection in `wp_head`.
+
+== Upgrade Notice ==
+
+= 1.5.0 =
+The banner now works without an account. If the plugin was active without a site key, the banner will start showing.
