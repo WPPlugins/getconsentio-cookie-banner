@@ -4,7 +4,7 @@ Tags: cookies, gdpr, consent, cmp, privacy
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.5.0
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,6 +22,8 @@ Want more? Optionally connect a free [GetConsentio](https://getconsentio.com) ac
 * **Google Consent Mode v2.** All four signals (`ad_storage`, `analytics_storage`, `ad_user_data`, `ad_personalization`) are set before your Google tags fire. Google Consent Mode is a Google feature; this plugin is not affiliated with or endorsed by Google.
 * **Works out of the box.** The banner appears as soon as you activate the plugin, using your site name and your WordPress privacy policy page. No account required.
 * **Private by default.** Without an account nothing is sent to external servers: the script is served from your own site and each choice stays in the visitor's browser.
+* **Built-in scanner.** One click checks your home page for well-known analytics and advertising services (Google Analytics, Meta Pixel, Hotjar and more) and lets you block them until consent.
+* **WP Consent API ready.** If the WP Consent API plugin is active, the visitor's choice is passed on so other plugins respect it.
 * **EU opt-in and US opt-out.** Choose GDPR (opt-in) or US-style opt-out, or let the country decide automatically (connected account).
 * **Fast.** About 10 KB gzipped, loaded with `defer`. No jQuery, no extra render-blocking requests.
 * **Speaks your visitors' language.** Spanish, English, French, German, Italian and Portuguese, detected automatically from the visitor's browser language (or country, with a connected account).
@@ -67,7 +69,7 @@ It implements prior consent (opt-in) with real script blocking, granular categor
 Yes, with all four consent signals, set before Google tags load. Required for Google Ads and GA4 audiences in the EEA.
 
 = Does it block Google Analytics, Meta Pixel and other trackers until consent? =
-Enable *Auto-block* in the settings and known trackers are held back until the visitor accepts the relevant category.
+Enable *Auto-block* in the settings (or use *Scan my home page* → *Block them until consent*). Known trackers are then held back until the visitor accepts the relevant category: their script tags are neutralised before the page is sent, so the browser does not request them. Tags fired from inside Google Tag Manager are governed by Consent Mode instead.
 
 = Will it slow down my site? =
 No. The script is about 10 KB gzipped and loaded with `defer`.
@@ -83,6 +85,12 @@ Yes. It uses the standard WordPress script queue, so it works with any theme or 
 2. Open the site in a private window and clear your page cache / CDN cache.
 3. If you use an optimizer that delays or combines JavaScript, exclude the `consentio` script from it.
 4. The banner is intentionally not loaded inside the Customizer or page-builder editors; check the live site.
+
+= Does it work with the WP Consent API? =
+Yes. If the WP Consent API plugin is active, GetConsentio registers with it and passes on each visitor's choice (statistics, marketing, preferences), so plugins that support that standard respect it.
+
+= How do I know which cookies my site uses? =
+Under *Settings → GetConsentio*, click *Scan my home page*. The plugin lists the well-known analytics and advertising services it finds and lets you block them until the visitor consents. It checks the home page only and cannot see tags loaded inside Google Tag Manager.
 
 = Can visitors change their choice later? =
 Yes. Add the `[consentio_preferences_link]` shortcode (for example in a footer widget or menu) to show a "Cookie settings" link that reopens the banner.
@@ -116,6 +124,11 @@ Use the support forum here, or write to hello@getconsentio.com.
 * **Terms and privacy policy**: [Terms of Service](https://getconsentio.com/legal/terminos), [Privacy Policy](https://getconsentio.com/legal/privacidad).
 
 == Changelog ==
+
+= 1.6.0 =
+* New: scanner on the settings screen. It checks your home page for well-known analytics and advertising services and offers to block them until consent. The check runs on your own site; nothing is sent to third parties.
+* Improved: auto-block is now much stricter. Known analytics and advertising scripts already present in the page are held back on the server, so the browser does not even request them before the visitor consents; the banner script loads first in the page when auto-block is on.
+* New: WP Consent API integration. When that plugin is active, consent choices are shared with it so other plugins can respect them.
 
 = 1.5.0 =
 * New: the banner works as soon as you activate the plugin. No account needed and no external requests: the script is bundled with the plugin and choices are stored in the visitor's browser.

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: GetConsentio Cookie Banner 1.5.0\n"
+"Project-Id-Version: GetConsentio Cookie Banner 1.6.0\n"
 "Language: pt_PT\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -198,8 +198,41 @@ msgstr "Use-o em até 3 sites pelo mesmo preço, sem limites de tráfego."
 msgid "See Pro plans"
 msgstr "Ver planos Pro"
 
-msgid "No contract. Cancel whenever you want."
-msgstr "Sem fidelização. Cancele quando quiser."
-
 msgid "Paid plan active: your banner is shown without GetConsentio branding."
 msgstr "Plano pago ativo: o seu banner é mostrado sem a marca GetConsentio."
+
+msgid "Which services on my site set cookies?"
+msgstr "Que serviços do meu site colocam cookies?"
+
+msgid "We could not read your home page. Check that the site is public and try again."
+msgstr "Não conseguimos ler a sua página inicial. Verifique se o site é público e tente novamente."
+
+msgid "No known tracking services were found on your home page."
+msgstr "Não foram encontrados serviços de rastreio conhecidos na sua página inicial."
+
+msgid "Found on your home page:"
+msgstr "Encontrado na sua página inicial:"
+
+msgid "These services can set cookies before the visitor chooses."
+msgstr "Estes serviços podem colocar cookies antes de o visitante escolher."
+
+msgid "Auto-block holds them back until the visitor accepts their category."
+msgstr "O bloqueio automático retém-nos até o visitante aceitar a respetiva categoria."
+
+msgid "Auto-block is on: these services wait until the visitor accepts their category."
+msgstr "O bloqueio automático está ativo: estes serviços esperam até o visitante aceitar a respetiva categoria."
+
+msgid "Last scan: %s. Only the home page and well-known services are checked; tags loaded inside Google Tag Manager are not visible here."
+msgstr "Última análise: %s. Só são verificados a página inicial e os serviços mais conhecidos; as etiquetas carregadas dentro do Google Tag Manager não são visíveis aqui."
+
+msgid "Check your home page for well-known analytics and advertising services. Nothing is sent to third parties."
+msgstr "Verifique a sua página inicial à procura de serviços conhecidos de análise e publicidade. Nada é enviado a terceiros."
+
+msgid "Block them until consent"
+msgstr "Bloqueá-los até ao consentimento"
+
+msgid "Scan my home page"
+msgstr "Analisar a minha página inicial"
+
+msgid "9 € a month or 90 € a year. No contract, cancel whenever you want."
+msgstr "9 € por mês ou 90 € por ano. Sem fidelização, cancele quando quiser."

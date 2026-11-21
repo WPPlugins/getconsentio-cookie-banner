@@ -12,4 +12,5 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 delete_option( 'consentio_settings' );
 delete_option( 'consentio_review' );
 delete_option( 'consentio_plan' );
+delete_option( 'consentio_scan' );
 wp_clear_scheduled_hook( 'consentio_refresh_plan_event' );

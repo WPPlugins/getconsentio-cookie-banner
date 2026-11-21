@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: GetConsentio Cookie Banner 1.5.0\n"
+"Project-Id-Version: GetConsentio Cookie Banner 1.6.0\n"
 "Language: it_IT\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -198,8 +198,41 @@ msgstr "Usalo su un massimo di 3 siti allo stesso prezzo, senza limiti di traffi
 msgid "See Pro plans"
 msgstr "Vedi i piani Pro"
 
-msgid "No contract. Cancel whenever you want."
-msgstr "Senza vincoli. Disdici quando vuoi."
-
 msgid "Paid plan active: your banner is shown without GetConsentio branding."
 msgstr "Piano a pagamento attivo: il banner è mostrato senza il marchio GetConsentio."
+
+msgid "Which services on my site set cookies?"
+msgstr "Quali servizi del mio sito impostano cookie?"
+
+msgid "We could not read your home page. Check that the site is public and try again."
+msgstr "Non siamo riusciti a leggere la tua home page. Verifica che il sito sia pubblico e riprova."
+
+msgid "No known tracking services were found on your home page."
+msgstr "Nella tua home page non sono stati trovati servizi di tracciamento noti."
+
+msgid "Found on your home page:"
+msgstr "Trovato nella tua home page:"
+
+msgid "These services can set cookies before the visitor chooses."
+msgstr "Questi servizi possono impostare cookie prima che il visitatore scelga."
+
+msgid "Auto-block holds them back until the visitor accepts their category."
+msgstr "Il blocco automatico li trattiene finché il visitatore non accetta la relativa categoria."
+
+msgid "Auto-block is on: these services wait until the visitor accepts their category."
+msgstr "Il blocco automatico è attivo: questi servizi attendono che il visitatore accetti la relativa categoria."
+
+msgid "Last scan: %s. Only the home page and well-known services are checked; tags loaded inside Google Tag Manager are not visible here."
+msgstr "Ultima scansione: %s. Vengono controllati solo la home page e i servizi più noti; i tag caricati all'interno di Google Tag Manager non sono visibili qui."
+
+msgid "Check your home page for well-known analytics and advertising services. Nothing is sent to third parties."
+msgstr "Controlla la tua home page alla ricerca dei più noti servizi di analisi e pubblicità. Nulla viene inviato a terzi."
+
+msgid "Block them until consent"
+msgstr "Bloccali fino al consenso"
+
+msgid "Scan my home page"
+msgstr "Scansiona la mia home page"
+
+msgid "9 € a month or 90 € a year. No contract, cancel whenever you want."
+msgstr "9 € al mese o 90 € all'anno. Senza vincoli, disdici quando vuoi."

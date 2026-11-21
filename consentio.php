@@ -3,7 +3,7 @@
  * Plugin Name:       GetConsentio Cookie Banner – GDPR Cookie Consent
  * Plugin URI:        https://getconsentio.com/banner-cookies/wordpress
  * Description:       Cookie banner that works as soon as you activate it: real script blocking, Google Consent Mode v2 and 6 languages. No account needed. Customize it under Settings → GetConsentio.
- * Version:           1.5.0
+ * Version:           1.6.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Consentio
@@ -20,13 +20,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Acceso directo no permitido.
 }
 
-define( 'CONSENTIO_VERSION', '1.5.0' );
+define( 'CONSENTIO_VERSION', '1.6.0' );
 define( 'CONSENTIO_SCRIPT_URL', 'https://getconsentio.com/consentio.min.js' );
 define( 'CONSENTIO_OPTION', 'consentio_settings' );
 define( 'CONSENTIO_SIGNUP_URL', 'https://getconsentio.com/registro?src=wp-plugin' );
 define( 'CONSENTIO_CONNECT_URL', 'https://getconsentio.com' );
 define( 'CONSENTIO_REVIEW_OPTION', 'consentio_review' );
 define( 'CONSENTIO_PLAN_OPTION', 'consentio_plan' );
+define( 'CONSENTIO_SCAN_OPTION', 'consentio_scan' );
 define( 'CONSENTIO_CONFIG_URL', 'https://getconsentio.com/api/public/banner-config' );
 define( 'CONSENTIO_REVIEW_URL', 'https://wordpress.org/support/plugin/getconsentio-cookie-banner/reviews/#new-post' );
 
@@ -277,8 +278,8 @@ add_action( 'wp_head', 'consentio_print_consent_default', -1000 );
  */
 function consentio_enqueue_banner() {
 	$s = consentio_get_settings();
-	if ( 'off' === $s['region'] || ! consentio_should_load() ) {
-		return; // Banner desactivado, o vistas previas del editor.
+	if ( 'off' === $s['region'] || ! consentio_should_load() || wp_script_is( 'consentio', 'registered' ) ) {
+		return; // Banner desactivado, vistas previas del editor, o ya encolado.
 	}
 
 	// Con cuenta: script servido por GetConsentio (registro de consentimientos, estadísticas).
@@ -318,10 +319,55 @@ function consentio_enqueue_banner() {
 		'window.ConsentioConfig = ' . wp_json_encode( $config, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ) . ';',
 		'before'
 	);
+	wp_add_inline_script( 'consentio', consentio_wp_consent_api_js( $s ), 'before' );
 
 	wp_enqueue_script( 'consentio' );
 }
 add_action( 'wp_enqueue_scripts', 'consentio_enqueue_banner', 0 );
+
+/**
+ * Con bloqueo automático, imprime el script al principio del <head> (justo tras el
+ * valor por defecto de Consent Mode), antes que las etiquetas de otros plugins o del tema.
+ */
+function consentio_print_banner_early() {
+	$s = consentio_get_settings();
+	if ( empty( $s['autoblock'] ) ) {
+		return;
+	}
+	consentio_enqueue_banner();
+	if ( wp_script_is( 'consentio', 'enqueued' ) ) {
+		wp_print_scripts( array( 'consentio' ) );
+	}
+}
+add_action( 'wp_head', 'consentio_print_banner_early', -999 );
+
+/* -------------------------------------------------------------------------
+ * Integración con WP Consent API (https://wordpress.org/plugins/wp-consent-api/).
+ * Si ese plugin está activo, la elección del visitante se comunica con su
+ * estándar para que otros plugins (analítica, anuncios...) la respeten.
+ * ---------------------------------------------------------------------- */
+add_filter( 'wp_consent_api_registered_' . plugin_basename( __FILE__ ), '__return_true' );
+
+/**
+ * Puente entre el banner y WP Consent API (solo actúa si wp_set_consent existe).
+ *
+ * @param array $s Ajustes.
+ * @return string
+ */
+function consentio_wp_consent_api_js( $s ) {
+	$type = ( 'optout' === consentio_effective_region( $s ) ) ? 'optout' : 'optin';
+	return 'window.wp_consent_type=' . wp_json_encode( $type ) . ';'
+		. 'try{document.dispatchEvent(new CustomEvent("wp_consent_type_defined"));}catch(e){}'
+		. 'window.addEventListener("consentio:change",function(e){'
+		. 'if(typeof window.wp_set_consent!=="function"){return;}'
+		. 'var s=e.detail||{},v=function(x){return x?"allow":"deny";};'
+		. 'window.wp_set_consent("functional","allow");'
+		. 'window.wp_set_consent("preferences",v(s.preferences));'
+		. 'window.wp_set_consent("statistics",v(s.analytics));'
+		. 'window.wp_set_consent("statistics-anonymous",v(s.analytics));'
+		. 'window.wp_set_consent("marketing",v(s.marketing));'
+		. '});';
+}
 
 /**
  * Añade el atributo `defer` al tag del script de Consentio.
@@ -332,6 +378,12 @@ add_action( 'wp_enqueue_scripts', 'consentio_enqueue_banner', 0 );
  */
 function consentio_script_defer( $tag, $handle ) {
 	if ( 'consentio' !== $handle ) {
+		return $tag;
+	}
+	$s = consentio_get_settings();
+	if ( ! empty( $s['autoblock'] ) ) {
+		// Con bloqueo automático el script debe ejecutarse antes que el resto de la página
+		// para poder retener los rastreadores: se carga sin `defer`.
 		return $tag;
 	}
 	if ( false === strpos( $tag, ' defer' ) ) {
@@ -661,6 +713,210 @@ function consentio_handle_review_choice() {
 }
 add_action( 'admin_post_consentio_review', 'consentio_handle_review_choice' );
 
+/* -------------------------------------------------------------------------
+ * Escáner: busca en la portada servicios conocidos que ponen cookies.
+ * La petición se hace al propio sitio; no se envía nada a terceros.
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Servicios reconocidos: nombre, categoría y patrón (los mismos que bloquea el banner).
+ *
+ * @return array
+ */
+function consentio_known_services() {
+	return array(
+		array( 'Google Analytics', 'analytics', '#google-analytics\.com|googletagmanager\.com/gtag|analytics\.google\.com#i' ),
+		array( 'Google Tag Manager', 'analytics', '#googletagmanager\.com/gtm|googletagmanager\.com/ns\.html#i' ),
+		array( 'Meta (Facebook) Pixel', 'marketing', '#connect\.facebook\.net|facebook\.com/tr#i' ),
+		array( 'Google Ads / AdSense', 'marketing', '#googlesyndication\.com|doubleclick\.net|googleadservices\.com#i' ),
+		array( 'TikTok Pixel', 'marketing', '#analytics\.tiktok\.com|tiktok\.com/i18n/pixel#i' ),
+		array( 'LinkedIn Insight', 'marketing', '#snap\.licdn\.com|ads\.linkedin\.com#i' ),
+		array( 'X (Twitter) Ads', 'marketing', '#static\.ads-twitter\.com|analytics\.twitter\.com#i' ),
+		array( 'Hotjar', 'analytics', '#static\.hotjar\.com|script\.hotjar\.com#i' ),
+		array( 'Microsoft Clarity', 'analytics', '#clarity\.ms#i' ),
+		array( 'Mixpanel', 'analytics', '#cdn\.mxpnl\.com|mixpanel#i' ),
+		array( 'HubSpot', 'marketing', '#js\.hs-scripts\.com|js\.hsforms\.net|hs-analytics\.net#i' ),
+		array( 'Microsoft Advertising', 'marketing', '#bat\.bing\.com#i' ),
+		array( 'Intercom', 'preferences', '#widget\.intercom\.io|js\.intercomcdn\.com#i' ),
+		array( 'YouTube / Vimeo', 'preferences', '#player\.vimeo\.com|youtube\.com/(embed|iframe_api)|youtube-nocookie\.com#i' ),
+	);
+}
+
+/**
+ * Categoría de un script según su URL, o '' si no es un servicio conocido.
+ *
+ * @param string $src URL del script.
+ * @return string
+ */
+function consentio_service_category( $src ) {
+	foreach ( consentio_known_services() as $svc ) {
+		if ( preg_match( $svc[2], $src ) ) {
+			return $svc[1];
+		}
+	}
+	return '';
+}
+
+/**
+ * Marca los <script src> de servicios conocidos como bloqueados
+ * (type="text/plain" data-consentio="categoría"): el navegador no los descarga
+ * ni ejecuta, y el banner los activa cuando el visitante acepta esa categoría.
+ *
+ * @param string $html HTML de la página.
+ * @return string
+ */
+function consentio_block_markup( $html ) {
+	if ( ! is_string( $html ) || false === stripos( $html, '<script' ) || false === stripos( $html, '</html>' ) ) {
+		return $html;
+	}
+	$out = preg_replace_callback(
+		'#<script\b([^>]*)>#i',
+		function ( $m ) {
+			$attrs = $m[1];
+			if ( false !== stripos( $attrs, 'data-consentio' ) || ! preg_match( '#\bsrc\s*=\s*(["\'])(.*?)\1#i', $attrs, $sm ) ) {
+				return $m[0];
+			}
+			if ( preg_match( '#\stype\s*=\s*(["\'])(.*?)\1#i', $attrs, $tm ) ) {
+				if ( ! in_array( strtolower( trim( $tm[2] ) ), array( '', 'text/javascript', 'application/javascript' ), true ) ) {
+					return $m[0]; // Módulos, JSON, plantillas... no se tocan.
+				}
+				$attrs = str_replace( $tm[0], '', $attrs );
+			}
+			$cat = consentio_service_category( html_entity_decode( $sm[2], ENT_QUOTES ) );
+			if ( '' === $cat ) {
+				return $m[0];
+			}
+			return '<script type="text/plain" data-consentio="' . esc_attr( $cat ) . '"' . $attrs . '>';
+		},
+		$html
+	);
+	return is_string( $out ) ? $out : $html;
+}
+
+/**
+ * Con bloqueo automático, procesa el HTML de las páginas públicas antes de enviarlo.
+ */
+function consentio_start_blocking_buffer() {
+	$s = consentio_get_settings();
+	if ( empty( $s['autoblock'] ) || 'off' === $s['region'] || ! consentio_should_load() ) {
+		return;
+	}
+	if ( is_feed() || is_robots() || is_trackback() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		return;
+	}
+	ob_start( 'consentio_block_markup' );
+}
+add_action( 'template_redirect', 'consentio_start_blocking_buffer', 0 );
+
+/**
+ * Devuelve los servicios encontrados en un HTML.
+ *
+ * @param string $html HTML de la página.
+ * @return array Lista de [ nombre, categoría ].
+ */
+function consentio_scan_html( $html ) {
+	$found = array();
+	foreach ( consentio_known_services() as $svc ) {
+		if ( preg_match( $svc[2], $html ) ) {
+			$found[] = array( $svc[0], $svc[1] );
+		}
+	}
+	return $found;
+}
+
+/**
+ * Acciones del escáner: analizar la portada o activar el bloqueo automático.
+ */
+function consentio_handle_scan() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'getconsentio-cookie-banner' ), 403 );
+	}
+	check_admin_referer( 'consentio_scan' );
+	$do = isset( $_POST['consentio_do'] ) ? sanitize_key( wp_unslash( $_POST['consentio_do'] ) ) : 'scan';
+	if ( 'block' === $do ) {
+		$saved = get_option( CONSENTIO_OPTION, array() );
+		$saved = is_array( $saved ) ? $saved : array();
+		$saved['autoblock'] = 1;
+		update_option( CONSENTIO_OPTION, wp_parse_args( $saved, consentio_defaults() ) );
+	} else {
+		$res = wp_remote_get(
+			add_query_arg( 'consentio_scan', time(), home_url( '/' ) ),
+			array(
+				'timeout'     => 10,
+				'redirection' => 3,
+				'cookies'     => array(),
+			)
+		);
+		$out = array(
+			'time'  => time(),
+			'ok'    => false,
+			'found' => array(),
+		);
+		if ( ! is_wp_error( $res ) && 200 === (int) wp_remote_retrieve_response_code( $res ) ) {
+			$out['ok']    = true;
+			$out['found'] = consentio_scan_html( (string) wp_remote_retrieve_body( $res ) );
+		}
+		update_option( CONSENTIO_SCAN_OPTION, $out, false );
+	}
+	wp_safe_redirect( admin_url( 'options-general.php?page=consentio&consentio_scanned=1' ) );
+	exit;
+}
+add_action( 'admin_post_consentio_scan', 'consentio_handle_scan' );
+
+/**
+ * Bloque del escáner en la pantalla de ajustes.
+ *
+ * @param array $s Ajustes.
+ */
+function consentio_render_scan_box( $s ) {
+	$scan   = get_option( CONSENTIO_SCAN_OPTION, array() );
+	$labels = array(
+		'analytics'   => __( 'Analytics', 'getconsentio-cookie-banner' ),
+		'marketing'   => __( 'Marketing', 'getconsentio-cookie-banner' ),
+		'preferences' => __( 'Preferences', 'getconsentio-cookie-banner' ),
+	);
+	?>
+	<div class="card" style="max-width:none;margin:16px 0">
+		<h2 class="title"><?php echo esc_html__( 'Which services on my site set cookies?', 'getconsentio-cookie-banner' ); ?></h2>
+		<?php if ( is_array( $scan ) && ! empty( $scan['time'] ) ) : ?>
+			<?php if ( empty( $scan['ok'] ) ) : ?>
+				<p><?php echo esc_html__( 'We could not read your home page. Check that the site is public and try again.', 'getconsentio-cookie-banner' ); ?></p>
+			<?php elseif ( empty( $scan['found'] ) ) : ?>
+				<p><?php echo esc_html__( 'No known tracking services were found on your home page.', 'getconsentio-cookie-banner' ); ?></p>
+			<?php else : ?>
+				<p><?php echo esc_html__( 'Found on your home page:', 'getconsentio-cookie-banner' ); ?></p>
+				<ul style="list-style:disc;margin-left:20px">
+					<?php foreach ( $scan['found'] as $f ) : ?>
+						<li><strong><?php echo esc_html( $f[0] ); ?></strong> &mdash; <?php echo esc_html( isset( $labels[ $f[1] ] ) ? $labels[ $f[1] ] : $f[1] ); ?></li>
+					<?php endforeach; ?>
+				</ul>
+				<?php if ( empty( $s['autoblock'] ) ) : ?>
+					<p><strong><?php echo esc_html__( 'These services can set cookies before the visitor chooses.', 'getconsentio-cookie-banner' ); ?></strong> <?php echo esc_html__( 'Auto-block holds them back until the visitor accepts their category.', 'getconsentio-cookie-banner' ); ?></p>
+				<?php else : ?>
+					<p><?php echo esc_html__( 'Auto-block is on: these services wait until the visitor accepts their category.', 'getconsentio-cookie-banner' ); ?></p>
+				<?php endif; ?>
+			<?php endif; ?>
+			<p class="description">
+				<?php
+				/* translators: %s: date and time of the last scan. */
+				echo esc_html( sprintf( __( 'Last scan: %s. Only the home page and well-known services are checked; tags loaded inside Google Tag Manager are not visible here.', 'getconsentio-cookie-banner' ), wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $scan['time'] ) ) );
+				?>
+			</p>
+		<?php else : ?>
+			<p><?php echo esc_html__( 'Check your home page for well-known analytics and advertising services. Nothing is sent to third parties.', 'getconsentio-cookie-banner' ); ?></p>
+		<?php endif; ?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-bottom:12px">
+			<input type="hidden" name="action" value="consentio_scan" />
+			<?php wp_nonce_field( 'consentio_scan' ); ?>
+			<?php if ( is_array( $scan ) && ! empty( $scan['found'] ) && empty( $s['autoblock'] ) ) : ?>
+				<button type="submit" name="consentio_do" value="block" class="button button-primary"><?php echo esc_html__( 'Block them until consent', 'getconsentio-cookie-banner' ); ?></button>
+			<?php endif; ?>
+			<button type="submit" name="consentio_do" value="scan" class="button"><?php echo esc_html__( 'Scan my home page', 'getconsentio-cookie-banner' ); ?></button>
+		</form>
+	</div>
+	<?php
+}
+
 /**
  * Añade la página de ajustes bajo "Ajustes".
  */
@@ -761,13 +1017,15 @@ function consentio_settings_page() {
 					</ul>
 					<p>
 						<a class="button button-primary" href="<?php echo esc_url( consentio_pricing_url() ); ?>" target="_blank" rel="noopener"><?php echo esc_html__( 'See Pro plans', 'getconsentio-cookie-banner' ); ?></a>
-						<span class="description" style="margin-left:8px"><?php echo esc_html__( 'No contract. Cancel whenever you want.', 'getconsentio-cookie-banner' ); ?></span>
+						<span class="description" style="margin-left:8px"><?php echo esc_html__( '9 € a month or 90 € a year. No contract, cancel whenever you want.', 'getconsentio-cookie-banner' ); ?></span>
 					</p>
 				</div>
 			<?php elseif ( 'paid' === $plan ) : ?>
 				<p class="description"><?php echo esc_html__( 'Paid plan active: your banner is shown without GetConsentio branding.', 'getconsentio-cookie-banner' ); ?></p>
 			<?php endif; ?>
 		<?php endif; ?>
+
+		<?php consentio_render_scan_box( $s ); ?>
 
 		<form method="post" action="options.php">
 			<?php settings_fields( 'consentio_group' ); ?>
