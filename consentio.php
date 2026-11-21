@@ -3,7 +3,7 @@
  * Plugin Name:       GetConsentio Cookie Banner – GDPR Cookie Consent
  * Plugin URI:        https://getconsentio.com/banner-cookies/wordpress
  * Description:       Lightweight cookie banner with real script blocking, Google Consent Mode v2, multi-language, geo-targeting and cookie declaration. Configure it under Settings → GetConsentio.
- * Version:           1.3.0
+ * Version:           1.4.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Consentio
@@ -20,10 +20,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Acceso directo no permitido.
 }
 
-define( 'CONSENTIO_VERSION', '1.3.0' );
+define( 'CONSENTIO_VERSION', '1.4.0' );
 define( 'CONSENTIO_SCRIPT_URL', 'https://getconsentio.com/consentio.min.js' );
 define( 'CONSENTIO_OPTION', 'consentio_settings' );
 define( 'CONSENTIO_SIGNUP_URL', 'https://getconsentio.com/registro?src=wp-plugin' );
+define( 'CONSENTIO_CONNECT_URL', 'https://getconsentio.com' );
 
 /**
  * Valores por defecto de la configuración.
@@ -280,6 +281,95 @@ function consentio_preferences_link_shortcode( $atts ) {
 add_shortcode( 'consentio_preferences_link', 'consentio_preferences_link_shortcode' );
 
 /* -------------------------------------------------------------------------
+ * "Conectar con GetConsentio": el usuario crea la cuenta o inicia sesión en
+ * getconsentio.com y la clave del sitio vuelve a esta pantalla automáticamente.
+ * El `state` (aleatorio, de un solo uso, ligado al usuario) evita que un tercero
+ * pueda inyectar una clave ajena mediante un enlace manipulado.
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Nombre del transient que guarda el `state` del usuario actual.
+ *
+ * @return string
+ */
+function consentio_state_key() {
+	return 'consentio_connect_state_' . get_current_user_id();
+}
+
+/**
+ * Host normalizado (sin "www.") de una URL.
+ *
+ * @param string $url URL.
+ * @return string
+ */
+function consentio_host( $url ) {
+	$host = wp_parse_url( $url, PHP_URL_HOST );
+	$host = is_string( $host ) ? strtolower( $host ) : '';
+	return preg_replace( '/^www\./', '', $host );
+}
+
+/**
+ * URL para iniciar la conexión, o cadena vacía si no se puede usar (p. ej. entorno local
+ * o administración en otro dominio); en ese caso queda el pegado manual de la clave.
+ *
+ * @return string
+ */
+function consentio_connect_url() {
+	$home_host  = consentio_host( home_url( '/' ) );
+	$admin_url  = admin_url( 'options-general.php?page=consentio' );
+	if ( '' === $home_host || 'https' !== wp_parse_url( home_url( '/' ), PHP_URL_SCHEME ) || false === strpos( $home_host, '.' ) || consentio_host( $admin_url ) !== $home_host ) {
+		return '';
+	}
+	$state = get_transient( consentio_state_key() );
+	if ( ! is_string( $state ) || ! preg_match( '/^[a-f0-9]{32}$/', $state ) ) {
+		$state = bin2hex( random_bytes( 16 ) );
+		set_transient( consentio_state_key(), $state, 30 * MINUTE_IN_SECONDS );
+	}
+	$lang   = substr( (string) get_user_locale(), 0, 2 );
+	$prefix = in_array( $lang, array( 'en', 'de', 'fr', 'it', 'pt' ), true ) ? '/' . $lang : '';
+	return add_query_arg(
+		array(
+			'domain' => rawurlencode( $home_host ),
+			'return' => rawurlencode( $admin_url ),
+			'state'  => rawurlencode( $state ),
+		),
+		CONSENTIO_CONNECT_URL . $prefix . '/conectar'
+	);
+}
+
+/**
+ * Recibe la clave que devuelve getconsentio.com, la valida y la guarda.
+ */
+function consentio_handle_connect_return() {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- el `state` aleatorio y de un solo uso cumple la función de nonce.
+	if ( ! isset( $_GET['page'], $_GET['consentio_key'], $_GET['consentio_state'] ) || 'consentio' !== $_GET['page'] ) {
+		return;
+	}
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$key      = sanitize_text_field( wp_unslash( $_GET['consentio_key'] ) );
+	$received = sanitize_text_field( wp_unslash( $_GET['consentio_state'] ) );
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+	$expected = get_transient( consentio_state_key() );
+	$valid    = is_string( $expected ) && '' !== $expected && hash_equals( $expected, $received ) && preg_match( '/^cs_[A-Za-z0-9]{16,64}$/', $key );
+
+	delete_transient( consentio_state_key() ); // De un solo uso.
+	$target = admin_url( 'options-general.php?page=consentio' );
+	if ( $valid ) {
+		$s             = consentio_get_settings();
+		$s['site_key'] = $key;
+		update_option( CONSENTIO_OPTION, $s );
+		$target = add_query_arg( 'consentio_connected', '1', $target );
+	} else {
+		$target = add_query_arg( 'consentio_connect_error', '1', $target );
+	}
+	wp_safe_redirect( $target );
+	exit;
+}
+add_action( 'admin_init', 'consentio_handle_connect_return' );
+
+/* -------------------------------------------------------------------------
  * Página de ajustes (Ajustes → Consentio).
  * ---------------------------------------------------------------------- */
 
@@ -392,7 +482,24 @@ function consentio_settings_page() {
 			<a href="<?php echo esc_url( CONSENTIO_SIGNUP_URL ); ?>" target="_blank" rel="noopener">getconsentio.com</a>.
 		</p>
 
+		<?php // phpcs:disable WordPress.Security.NonceVerification.Recommended ?>
+		<?php if ( isset( $_GET['consentio_connected'] ) ) : ?>
+			<div class="notice notice-success is-dismissible"><p><?php echo esc_html__( 'Connected! Your site key was saved and the banner is now active.', 'getconsentio-cookie-banner' ); ?></p></div>
+		<?php elseif ( isset( $_GET['consentio_connect_error'] ) ) : ?>
+			<div class="notice notice-error is-dismissible"><p><?php echo esc_html__( 'The connection could not be verified. Please try again or paste your site key manually.', 'getconsentio-cookie-banner' ); ?></p></div>
+		<?php endif; ?>
+		<?php // phpcs:enable WordPress.Security.NonceVerification.Recommended ?>
+
 		<?php if ( empty( $s['site_key'] ) ) : ?>
+			<?php $connect_url = consentio_connect_url(); ?>
+			<?php if ( $connect_url ) : ?>
+				<div class="notice notice-info inline">
+					<p><strong><?php echo esc_html__( 'The easiest way: connect in one click', 'getconsentio-cookie-banner' ); ?></strong></p>
+					<p><?php echo esc_html__( 'Create your free account or sign in, and we will connect this site automatically. No copying and pasting.', 'getconsentio-cookie-banner' ); ?></p>
+					<p><a class="button button-primary button-hero" href="<?php echo esc_url( $connect_url ); ?>"><?php echo esc_html__( 'Connect with GetConsentio', 'getconsentio-cookie-banner' ); ?></a></p>
+					<p class="description"><?php echo esc_html__( 'Or set it up manually:', 'getconsentio-cookie-banner' ); ?></p>
+				</div>
+			<?php endif; ?>
 			<div class="notice notice-warning inline">
 				<p><strong><?php echo esc_html__( 'Almost there: 3 quick steps to activate your banner', 'getconsentio-cookie-banner' ); ?></strong></p>
 				<ol>

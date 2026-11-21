@@ -4,7 +4,7 @@ Tags: cookies, gdpr, consent, cmp, privacy
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,6 +25,7 @@ The plugin connects your site to the [GetConsentio](https://getconsentio.com) co
 * **Speaks your visitors' language.** Spanish, English, French, German, Italian and Portuguese, detected automatically from the visitor's language or country.
 * **Proof of consent.** Consent choices are logged in your GetConsentio dashboard, which is what regulators ask for when they ask for evidence.
 * **Easy withdrawal of consent.** A `[consentio_preferences_link]` shortcode adds a "Cookie settings" link anywhere.
+* **One-click connection.** Connect with your GetConsentio account without copying keys around.
 * **Guided setup.** A 3-step checklist on the settings screen, translated into Spanish, Italian, German, French and Portuguese.
 * **Cookie declaration page.** Add a live, always up to date cookie table to any page with the `[consentio_cookie_declaration]` shortcode.
 * **Your look.** Center or bottom position, light or dark theme, your accent color, your company name and cookie policy link.
@@ -46,8 +47,8 @@ A cookie banner helps with compliance but does not by itself make a site complia
 
 1. Upload the `getconsentio-cookie-banner` folder to `/wp-content/plugins/`, or install it from *Plugins → Add New*.
 2. Activate the plugin.
-3. Create a free site key at [getconsentio.com](https://getconsentio.com/registro?src=wp-plugin) (about one minute).
-4. Go to *Settings → GetConsentio*, paste your **site key** and set company name, cookie policy URL, region, language, position, theme and color. Save.
+3. Go to *Settings → GetConsentio* and click **Connect with GetConsentio**: create your free account (or sign in) and the site key is saved for you. Prefer to do it by hand? Create a key at [getconsentio.com](https://getconsentio.com/registro?src=wp-plugin) and paste it.
+4. Set company name, cookie policy URL, region, language, position, theme and color. Save.
 5. Open your site in a private window: the banner appears. Optional: add `[consentio_cookie_declaration]` to your cookie policy page.
 
 == Frequently Asked Questions ==
@@ -109,6 +110,10 @@ This plugin connects to the Consentio consent management service (getconsentio.c
 * **Terms and privacy policy**: [Terms of Service](https://getconsentio.com/legal/terminos), [Privacy Policy](https://getconsentio.com/legal/privacidad).
 
 == Changelog ==
+
+= 1.4.0 =
+* New: "Connect with GetConsentio" - create your free account or sign in and your site key is saved in WordPress automatically. No copying and pasting. A random one-time token protects the return trip.
+* Fix: connection parameters are now URL-encoded.
 
 = 1.3.0 =
 * New: Consent Mode v2 is set to "denied" at the very top of the page (GDPR region) so Google tags added by other plugins can never run before the default is in place.

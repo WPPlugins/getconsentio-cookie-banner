@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: GetConsentio Cookie Banner 1.3.0\n"
+"Project-Id-Version: GetConsentio Cookie Banner 1.4.0\n"
 "Language: it_IT\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -26,6 +26,24 @@ msgstr "Banner cookie con blocco reale degli script, Google Consent Mode v2, mul
 
 msgid "Don't have a site key? Create one for free at"
 msgstr "Non hai una chiave del sito? Creala gratis su"
+
+msgid "Connected! Your site key was saved and the banner is now active."
+msgstr "Collegato! La chiave del sito è stata salvata e il banner è ora attivo."
+
+msgid "The connection could not be verified. Please try again or paste your site key manually."
+msgstr "Non è stato possibile verificare il collegamento. Riprova o incolla manualmente la chiave del sito."
+
+msgid "The easiest way: connect in one click"
+msgstr "Il modo più semplice: collega con un clic"
+
+msgid "Create your free account or sign in, and we will connect this site automatically. No copying and pasting."
+msgstr "Crea il tuo account gratuito o accedi e collegheremo questo sito automaticamente. Senza copiare e incollare."
+
+msgid "Connect with GetConsentio"
+msgstr "Collega con GetConsentio"
+
+msgid "Or set it up manually:"
+msgstr "Oppure configuralo manualmente:"
 
 msgid "Almost there: 3 quick steps to activate your banner"
 msgstr "Quasi fatto: 3 passaggi rapidi per attivare il banner"
