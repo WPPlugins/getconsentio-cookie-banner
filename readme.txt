@@ -1,18 +1,18 @@
 === GetConsentio Cookie Banner – GDPR Cookie Consent ===
 Contributors: rovidevconsentio
-Tags: cookies, gdpr, consent, cmp, privacy
+Tags: cookie banner, cookie consent, cookie notice, GDPR, CCPA
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-GDPR cookie banner that works the moment you activate it. Real script blocking, Google Consent Mode v2, 6 languages. No account needed.
+Cookie banner and cookie consent notice for GDPR and CCPA that works the moment you activate it. Real script blocking, no account needed.
 
 == Description ==
 
-**Activate the plugin and your GDPR / ePrivacy cookie banner is live. No account, no wizard, no external requests.** The banner script is about 10 KB gzipped, ships inside the plugin and loads with `defer`, so your Core Web Vitals stay green, and it can block analytics and advertising scripts until the visitor actually consents.
+**Activate the plugin and your GDPR / ePrivacy cookie banner (cookie consent notice) is live. No account, no wizard, no external requests.** The banner script is about 10 KB gzipped, ships inside the plugin and loads with `defer`, so your Core Web Vitals stay green, and it can block analytics and advertising scripts until the visitor actually consents.
 
 Want more? Optionally connect a free [GetConsentio](https://getconsentio.com) account in one click to add a record of every consent (the proof GDPR asks you to keep), statistics, an automatic cookie declaration and rules by visitor country. Full documentation: [getconsentio.com/docs](https://getconsentio.com/docs).
 
@@ -75,7 +75,7 @@ Enable *Auto-block* in the settings (or use *Scan my home page* → *Block them 
 No. The script is about 10 KB gzipped and loaded with `defer`.
 
 = Does it work with caching plugins (WP Rocket, LiteSpeed Cache, W3 Total Cache)? =
-Yes. The banner runs in the browser, so page caching does not affect it. If your optimizer delays or combines JavaScript, exclude the `consentio` script from delay/minify so the banner loads before your analytics tags.
+Yes. The banner runs in the browser, so page caching does not affect it. The plugin marks its script so that optimizers (Autoptimize, WP-Optimize, LiteSpeed Cache, WP Rocket and others) do not combine, delay or minify it, so it loads before your analytics tags. If you still see trackers firing before consent, add `consentio.min.js` to your optimizer's JavaScript exclusion list and clear its cache.
 
 = Does it work with WooCommerce, Elementor, Divi or Gutenberg? =
 Yes. It uses the standard WordPress script queue, so it works with any theme or page builder.
@@ -124,6 +124,9 @@ Use the support forum here, or write to hello@getconsentio.com.
 * **Terms and privacy policy**: [Terms of Service](https://getconsentio.com/legal/terminos), [Privacy Policy](https://getconsentio.com/legal/privacidad).
 
 == Changelog ==
+
+= 1.6.1 =
+* Fix: optimizer plugins (Autoptimize, WP-Optimize and similar) could combine or delay the banner script so that trackers ran before it. The script now tells them to leave it alone, and the plugin registers its exclusions with the most popular optimizers. Tested with Autoptimize, WP-Optimize, LiteSpeed Cache, WP Super Cache, WP Fastest Cache and W3 Total Cache.
 
 = 1.6.0 =
 * New: scanner on the settings screen. It checks your home page for well-known analytics and advertising services and offers to block them until consent. The check runs on your own site; nothing is sent to third parties.

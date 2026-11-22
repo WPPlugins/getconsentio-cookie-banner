@@ -3,7 +3,7 @@
  * Plugin Name:       GetConsentio Cookie Banner – GDPR Cookie Consent
  * Plugin URI:        https://getconsentio.com/banner-cookies/wordpress
  * Description:       Cookie banner that works as soon as you activate it: real script blocking, Google Consent Mode v2 and 6 languages. No account needed. Customize it under Settings → GetConsentio.
- * Version:           1.6.0
+ * Version:           1.6.1
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Consentio
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Acceso directo no permitido.
 }
 
-define( 'CONSENTIO_VERSION', '1.6.0' );
+define( 'CONSENTIO_VERSION', '1.6.1' );
 define( 'CONSENTIO_SCRIPT_URL', 'https://getconsentio.com/consentio.min.js' );
 define( 'CONSENTIO_OPTION', 'consentio_settings' );
 define( 'CONSENTIO_SIGNUP_URL', 'https://getconsentio.com/registro?src=wp-plugin' );
@@ -380,18 +380,47 @@ function consentio_script_defer( $tag, $handle ) {
 	if ( 'consentio' !== $handle ) {
 		return $tag;
 	}
-	$s = consentio_get_settings();
-	if ( ! empty( $s['autoblock'] ) ) {
-		// Con bloqueo automático el script debe ejecutarse antes que el resto de la página
-		// para poder retener los rastreadores: se carga sin `defer`.
-		return $tag;
-	}
-	if ( false === strpos( $tag, ' defer' ) ) {
-		$tag = str_replace( ' src=', ' defer src=', $tag );
-	}
-	return $tag;
+	// Atributos que respetan los optimizadores más usados (Autoptimize, LiteSpeed, WP Rocket,
+	// WP-Optimize, SG Optimizer, Cloudflare Rocket Loader, PageSpeed...) para no combinar, retrasar
+	// ni minificar este script: el banner debe ejecutarse antes que las etiquetas de seguimiento.
+	$skip = ' data-no-optimize="1" data-no-defer="1" data-no-minify="1" data-noptimize="1" data-cfasync="false" data-pagespeed-no-defer nowprocket';
+	$s    = consentio_get_settings();
+	// Con bloqueo automático el script no lleva `defer`: debe ejecutarse antes que el resto de la página.
+	$defer = empty( $s['autoblock'] ) && false === strpos( $tag, ' defer' ) ? ' defer' : '';
+	return str_replace( ' src=', $skip . $defer . ' src=', $tag );
 }
 add_filter( 'script_loader_tag', 'consentio_script_defer', 10, 2 );
+
+/**
+ * Pide a los optimizadores que no combinen, minifiquen ni retrasen el script de Consentio
+ * (los que no leen los atributos del tag lo hacen por estos filtros).
+ *
+ * @param array $list Lista de exclusiones del optimizador.
+ * @return array
+ */
+function consentio_optimizer_exclusions( $list ) {
+	if ( is_array( $list ) ) {
+		$list[] = 'consentio.min.js';
+		$list[] = 'getconsentio-cookie-banner';
+		return $list;
+	}
+	return $list;
+}
+foreach ( array( 'rocket_exclude_js', 'rocket_exclude_defer_js', 'rocket_delay_js_exclusions', 'litespeed_optm_js_excl', 'litespeed_optm_js_defer_exc', 'wp-optimize-minify-default-exclusions', 'sgo_js_minify_exclude', 'sgo_javascript_combine_excluded_external_paths', 'sgo_js_async_exclude' ) as $consentio_hook ) {
+	add_filter( $consentio_hook, 'consentio_optimizer_exclusions' );
+}
+
+/**
+ * Autoptimize recibe la exclusión como cadena separada por comas.
+ *
+ * @param string $exclude Exclusiones actuales.
+ * @return string
+ */
+function consentio_autoptimize_exclude( $exclude ) {
+	return ( is_string( $exclude ) && '' !== $exclude ? $exclude . ', ' : '' ) . 'consentio.min.js, getconsentio-cookie-banner';
+}
+add_filter( 'autoptimize_filter_js_exclude', 'consentio_autoptimize_exclude' );
+add_filter( 'autoptimize_filter_js_defer_exclude', 'consentio_autoptimize_exclude' );
 
 /* -------------------------------------------------------------------------
  * Shortcode para insertar la declaración de cookies:
