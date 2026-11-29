@@ -3,7 +3,7 @@
  * Plugin Name:       GetConsentio Cookie Banner – GDPR Cookie Consent
  * Plugin URI:        https://getconsentio.com/banner-cookies/wordpress
  * Description:       Cookie banner that works as soon as you activate it: real script blocking, Google Consent Mode v2 and 6 languages. No account needed. Customize it under Settings → GetConsentio.
- * Version:           1.6.1
+ * Version:           1.6.2
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Consentio
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Acceso directo no permitido.
 }
 
-define( 'CONSENTIO_VERSION', '1.6.1' );
+define( 'CONSENTIO_VERSION', '1.6.2' );
 define( 'CONSENTIO_SCRIPT_URL', 'https://getconsentio.com/consentio.min.js' );
 define( 'CONSENTIO_OPTION', 'consentio_settings' );
 define( 'CONSENTIO_SIGNUP_URL', 'https://getconsentio.com/registro?src=wp-plugin' );
@@ -47,6 +47,7 @@ function consentio_defaults() {
 		'locale'      => 'auto',
 		'region'      => 'gdpr',
 		'autoblock'   => 0,
+		'credit'      => 0,
 		'analytics'   => 1,
 		'marketing'   => 1,
 		'preferences' => 1,
@@ -304,11 +305,12 @@ function consentio_enqueue_banner() {
 	);
 	if ( $connected ) {
 		$config['siteKey'] = $s['site_key'];
-		if ( 'paid' === consentio_plan( $s ) ) {
-			$config['branding'] = false; // Planes de pago: banner sin marca.
+		if ( 'paid' === consentio_plan( $s ) && empty( $s['credit'] ) ) {
+			$config['branding'] = false; // Planes de pago: banner sin marca (salvo que el usuario elija mostrarla).
 		}
 	} else {
-		$config['branding'] = false; // Sin enlaces de crédito en la web pública.
+		// Sin cuenta: nunca hay enlace de crédito salvo que el usuario lo active expresamente.
+		$config['branding'] = ! empty( $s['credit'] );
 	}
 	if ( ! empty( $s['autoblock'] ) ) {
 		$config['autoBlock'] = true;
@@ -641,6 +643,7 @@ function consentio_sanitize( $input ) {
 	$out['region']      = ( isset( $input['region'] ) && in_array( $input['region'], $regions, true ) ) ? $input['region'] : $d['region'];
 
 	$out['autoblock']   = ! empty( $input['autoblock'] ) ? 1 : 0;
+	$out['credit']      = ! empty( $input['credit'] ) ? 1 : 0;
 	$out['analytics']   = ! empty( $input['analytics'] ) ? 1 : 0;
 	$out['marketing']   = ! empty( $input['marketing'] ) ? 1 : 0;
 	$out['preferences'] = ! empty( $input['preferences'] ) ? 1 : 0;
@@ -1025,6 +1028,17 @@ function consentio_settings_page() {
 					<?php echo esc_html__( 'and paste your site key below.', 'getconsentio-cookie-banner' ); ?>
 				</p>
 			</div>
+			<div class="notice notice-info inline">
+				<p><strong><?php echo esc_html__( 'Running a business or several websites?', 'getconsentio-cookie-banner' ); ?></strong></p>
+				<ul style="list-style:disc;margin-left:20px">
+					<li><?php echo esc_html__( 'Pro (9 € a month or 90 € a year): downloadable proof of every consent (CSV and JSON), a PDF compliance report and up to 3 websites.', 'getconsentio-cookie-banner' ); ?></li>
+					<li><?php echo esc_html__( 'Agency (29 € a month or 290 € a year): up to 25 websites and 10 team seats, for freelancers and agencies.', 'getconsentio-cookie-banner' ); ?></li>
+				</ul>
+				<p>
+					<a class="button" href="<?php echo esc_url( consentio_pricing_url() ); ?>" target="_blank" rel="noopener"><?php echo esc_html__( 'See plans', 'getconsentio-cookie-banner' ); ?></a>
+					<span class="description" style="margin-left:8px"><?php echo esc_html__( 'Prices without VAT. No contract, cancel whenever you want.', 'getconsentio-cookie-banner' ); ?></span>
+				</p>
+			</div>
 		<?php else : ?>
 			<div class="notice notice-success inline">
 				<p>
@@ -1043,6 +1057,7 @@ function consentio_settings_page() {
 						<li><?php echo esc_html__( 'Remove the "Powered by Consentio" line your visitors see on the banner, and add your own logo.', 'getconsentio-cookie-banner' ); ?></li>
 						<li><?php echo esc_html__( 'Download a PDF compliance report and a legal pack to hand to clients, auditors or authorities.', 'getconsentio-cookie-banner' ); ?></li>
 						<li><?php echo esc_html__( 'Use it on up to 3 websites for the same price, with no traffic limits.', 'getconsentio-cookie-banner' ); ?></li>
+						<li><?php echo esc_html__( 'Managing client sites? Agency covers up to 25 websites for 29 € a month or 290 € a year.', 'getconsentio-cookie-banner' ); ?></li>
 					</ul>
 					<p>
 						<a class="button button-primary" href="<?php echo esc_url( consentio_pricing_url() ); ?>" target="_blank" rel="noopener"><?php echo esc_html__( 'See Pro plans', 'getconsentio-cookie-banner' ); ?></a>
@@ -1144,6 +1159,13 @@ function consentio_settings_page() {
 				<tr>
 					<th scope="row"><?php echo esc_html__( 'Auto-block', 'getconsentio-cookie-banner' ); ?></th>
 					<td><label><input type="checkbox" name="<?php echo $opt; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>[autoblock]" value="1" <?php checked( $s['autoblock'], 1 ); ?> /> <?php echo esc_html__( 'Automatically block known trackers until consent.', 'getconsentio-cookie-banner' ); ?></label></td>
+				</tr>
+				<tr>
+					<th scope="row"><?php echo esc_html__( 'Credit', 'getconsentio-cookie-banner' ); ?></th>
+					<td>
+						<label><input type="checkbox" name="<?php echo $opt; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>[credit]" value="1" <?php checked( $s['credit'], 1 ); ?> /> <?php echo esc_html__( 'Show a small "Powered by Consentio" link in the banner.', 'getconsentio-cookie-banner' ); ?></label>
+						<p class="description"><?php echo esc_html__( 'Optional and off by default. Nothing is shown unless you tick this.', 'getconsentio-cookie-banner' ); ?></p>
+					</td>
 				</tr>
 			</table>
 			<?php submit_button(); ?>

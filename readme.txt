@@ -1,20 +1,24 @@
-=== GetConsentio Cookie Banner – GDPR Cookie Consent ===
+=== GetConsentio Cookie Banner – Cookie Consent & Cookie Notice for GDPR, CCPA & Google Consent Mode v2 ===
 Contributors: rovidevconsentio
-Tags: cookie banner, cookie consent, cookie notice, GDPR, CCPA
+Tags: cookie banner, cookie consent, cookie notice, GDPR, google consent mode
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.6.1
+Stable tag: 1.6.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Cookie banner and cookie consent notice for GDPR and CCPA that works the moment you activate it. Real script blocking, no account needed.
+Cookie banner, cookie consent and cookie notice for GDPR and CCPA with Google Consent Mode v2. Works on activation, real script blocking, no account.
 
 == Description ==
 
 **Activate the plugin and your GDPR / ePrivacy cookie banner (cookie consent notice) is live. No account, no wizard, no external requests.** The banner script is about 10 KB gzipped, ships inside the plugin and loads with `defer`, so your Core Web Vitals stay green, and it can block analytics and advertising scripts until the visitor actually consents.
 
 Want more? Optionally connect a free [GetConsentio](https://getconsentio.com) account in one click to add a record of every consent (the proof GDPR asks you to keep), statistics, an automatic cookie declaration and rules by visitor country. Full documentation: [getconsentio.com/docs](https://getconsentio.com/docs).
+
+= Cookie banner with Google Consent Mode v2, free =
+
+GetConsentio is a lightweight cookie banner plugin for WordPress: a GDPR cookie consent notice for EU visitors, a CCPA opt-out notice for US visitors, and Google Consent Mode v2 included at no cost. There is no pageview limit and no account is needed, so the cookie consent banner keeps working however much traffic your site gets.
 
 = Why site owners choose GetConsentio =
 
@@ -58,6 +62,12 @@ A cookie banner helps with compliance but does not by itself make a site complia
 
 = Do I need a GetConsentio account? =
 No. The banner works as soon as you activate the plugin, with no account and no external requests. A free GetConsentio account is optional: it adds a server-side record of each consent (proof of consent), statistics, the automatic cookie declaration and rules by visitor country.
+
+= Is the plugin free? What do paid plans add? =
+The plugin and the banner are free, with no account and no limit on how many sites you use it on. A GetConsentio account adds a server-side record of every consent. Paid plans (prices without VAT) add downloadable proof of consent (CSV and JSON), a PDF compliance report and no GetConsentio branding: Pro is 9 € a month or 90 € a year for up to 3 websites, and Agency is 29 € a month or 290 € a year for up to 25 websites and 10 team seats. See [the plans](https://getconsentio.com/precios?src=wp-plugin).
+
+= Does the banner show a credit link? =
+No, not by default. Under *Settings → GetConsentio* there is an optional *Credit* checkbox that adds a small "Powered by Consentio" link; it is off unless you tick it.
 
 = What is the difference between using it with and without an account? =
 Without an account the banner, script blocking and Consent Mode v2 all work, and each visitor's choice is stored only in their own browser. With an account, each consent is also recorded in your GetConsentio dashboard so you can demonstrate it later, which GDPR expects you to be able to do.
@@ -124,6 +134,10 @@ Use the support forum here, or write to hello@getconsentio.com.
 * **Terms and privacy policy**: [Terms of Service](https://getconsentio.com/legal/terminos), [Privacy Policy](https://getconsentio.com/legal/privacidad).
 
 == Changelog ==
+
+= 1.6.2 =
+* New: the settings screen now explains what the paid plans add (proof of consent you can download, up to 3 or 25 websites) for business sites and agencies.
+* New: optional *Credit* checkbox to show a small "Powered by Consentio" link in the banner. It is off by default; nothing is shown unless you enable it.
 
 = 1.6.1 =
 * Fix: optimizer plugins (Autoptimize, WP-Optimize and similar) could combine or delay the banner script so that trackers ran before it. The script now tells them to leave it alone, and the plugin registers its exclusions with the most popular optimizers. Tested with Autoptimize, WP-Optimize, LiteSpeed Cache, WP Super Cache, WP Fastest Cache and W3 Total Cache.

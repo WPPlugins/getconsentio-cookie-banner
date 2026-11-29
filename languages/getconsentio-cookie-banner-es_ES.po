@@ -1,10 +1,18 @@
+
 msgid ""
 msgstr ""
-"Project-Id-Version: GetConsentio Cookie Banner 1.6.1\n"
+"Project-Id-Version: GetConsentio Cookie Banner 1.6.2 1.6.1\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-22 21:29+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es_ES\n"
+"Language-Team: es_ES <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1)\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.8.0\n"
 
 msgid "Cookie settings"
 msgstr "Ajustes de cookies"
@@ -222,6 +230,7 @@ msgstr "El bloqueo automático los retiene hasta que el visitante acepta su cate
 msgid "Auto-block is on: these services wait until the visitor accepts their category."
 msgstr "El bloqueo automático está activado: estos servicios esperan a que el visitante acepte su categoría."
 
+#, python-format
 msgid "Last scan: %s. Only the home page and well-known services are checked; tags loaded inside Google Tag Manager are not visible here."
 msgstr "Último análisis: %s. Solo se revisan la portada y los servicios más conocidos; las etiquetas cargadas dentro de Google Tag Manager no se ven aquí."
 
@@ -236,3 +245,31 @@ msgstr "Analizar mi portada"
 
 msgid "9 € a month or 90 € a year. No contract, cancel whenever you want."
 msgstr "9 € al mes o 90 € al año. Sin permanencia, cancela cuando quieras."
+
+msgid "Running a business or several websites?"
+msgstr "¿Tienes un negocio o varias webs?"
+
+msgid "Pro (9 € a month or 90 € a year): downloadable proof of every consent (CSV and JSON), a PDF compliance report and up to 3 websites."
+msgstr "Pro (9 € al mes o 90 € al año): prueba descargable de cada consentimiento (CSV y JSON), informe de cumplimiento en PDF y hasta 3 webs."
+
+msgid "Agency (29 € a month or 290 € a year): up to 25 websites and 10 team seats, for freelancers and agencies."
+msgstr "Agencia (29 € al mes o 290 € al año): hasta 25 webs y 10 plazas de equipo, para autónomos y agencias."
+
+msgid "See plans"
+msgstr "Ver planes"
+
+msgid "Prices without VAT. No contract, cancel whenever you want."
+msgstr "Precios sin IVA. Sin permanencia, cancela cuando quieras."
+
+msgid "Managing client sites? Agency covers up to 25 websites for 29 € a month or 290 € a year."
+msgstr "¿Gestionas webs de clientes? Agencia cubre hasta 25 webs por 29 € al mes o 290 € al año."
+
+msgid "Credit"
+msgstr "Crédito"
+
+msgid "Show a small \"Powered by Consentio\" link in the banner."
+msgstr "Mostrar un pequeño enlace «Powered by Consentio» en el banner."
+
+msgid "Optional and off by default. Nothing is shown unless you tick this."
+msgstr "Opcional y desactivado por defecto. No se muestra nada si no lo marcas."
+
