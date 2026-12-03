@@ -4,7 +4,7 @@ Tags: cookie banner, cookie consent, cookie notice, GDPR, google consent mode
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.6.2
+Stable tag: 1.6.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -134,6 +134,11 @@ Use the support forum here, or write to hello@getconsentio.com.
 * **Terms and privacy policy**: [Terms of Service](https://getconsentio.com/legal/terminos), [Privacy Policy](https://getconsentio.com/legal/privacidad).
 
 == Changelog ==
+
+= 1.6.3 =
+* Improved: the built-in banner now names the real purposes (analytics, preferences, advertising) and shows "Reject all" with the same visual weight as "Accept all".
+* Improved: clearer banner texts in German, French, Portuguese and Italian, and an accessible name for the floating cookie button.
+* Fix: the settings screen now says that plan prices include VAT.
 
 = 1.6.2 =
 * New: the settings screen now explains what the paid plans add (proof of consent you can download, up to 3 or 25 websites) for business sites and agencies.

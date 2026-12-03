@@ -103,7 +103,7 @@
     es: {
       title: "Valoramos tu privacidad",
       body:
-        "Usamos cookies para mejorar tu experiencia, analizar el tráfico y personalizar contenido. Puedes aceptar todas, rechazarlas o configurarlas.",
+        "Usamos cookies propias y de terceros para analizar el uso del sitio, recordar tus preferencias y mostrar publicidad. Puedes aceptarlas todas, rechazarlas o configurarlas.",
       acceptAll: "Aceptar todo",
       rejectAll: "Rechazar todo",
       customize: "Configurar",
@@ -114,7 +114,7 @@
       analytics: "Analíticas",
       analyticsDesc: "Nos ayudan a entender cómo se usa el sitio.",
       marketing: "Marketing",
-      marketingDesc: "Permiten mostrar publicidad relevante.",
+      marketingDesc: "Permiten mostrarte publicidad personalizada según tu navegación.",
       preferences: "Preferencias",
       preferencesDesc: "Recuerdan tus ajustes y personalización.",
       always: "Siempre activas",
@@ -125,7 +125,7 @@
     en: {
       title: "We value your privacy",
       body:
-        "We use cookies to improve your experience, analyze traffic and personalize content. You can accept all, reject them or configure them.",
+        "We use our own and third-party cookies to analyze how the site is used, remember your preferences and show advertising. You can accept all, reject all or choose which to allow.",
       acceptAll: "Accept all",
       rejectAll: "Reject all",
       customize: "Customize",
@@ -136,7 +136,7 @@
       analytics: "Analytics",
       analyticsDesc: "Help us understand how the site is used.",
       marketing: "Marketing",
-      marketingDesc: "Allow us to show relevant advertising.",
+      marketingDesc: "Allow us to show you personalised advertising based on your browsing.",
       preferences: "Preferences",
       preferencesDesc: "Remember your settings and personalization.",
       always: "Always on",
@@ -147,7 +147,7 @@
     fr: {
       title: "Nous respectons votre vie privée",
       body:
-        "Nous utilisons des cookies pour améliorer votre expérience, analyser le trafic et personnaliser le contenu. Vous pouvez tout accepter, tout refuser ou les configurer.",
+        "Nous utilisons des cookies, les nôtres et ceux de tiers, pour mesurer l'audience du site, mémoriser vos préférences et afficher de la publicité. Vous pouvez tout accepter, tout refuser ou choisir cookie par cookie.",
       acceptAll: "Tout accepter",
       rejectAll: "Tout refuser",
       customize: "Configurer",
@@ -155,10 +155,10 @@
       policy: "Politique de cookies",
       necessary: "Nécessaires",
       necessaryDesc: "Indispensables au fonctionnement du site. Toujours actifs.",
-      analytics: "Analytiques",
+      analytics: "Statistiques",
       analyticsDesc: "Nous aident à comprendre comment le site est utilisé.",
       marketing: "Marketing",
-      marketingDesc: "Permettent d'afficher des publicités pertinentes.",
+      marketingDesc: "Permettent d'afficher des publicités personnalisées selon votre navigation.",
       preferences: "Préférences",
       preferencesDesc: "Mémorisent vos réglages et votre personnalisation.",
       always: "Toujours actifs",
@@ -169,20 +169,20 @@
     de: {
       title: "Wir schätzen Ihre Privatsphäre",
       body:
-        "Wir verwenden Cookies, um Ihre Erfahrung zu verbessern, den Traffic zu analysieren und Inhalte zu personalisieren. Sie können alle akzeptieren, ablehnen oder konfigurieren.",
+        "Wir verwenden eigene Cookies und Cookies von Drittanbietern, um die Nutzung der Website zu analysieren, Ihre Einstellungen zu speichern und Werbung anzuzeigen. Sie können alle akzeptieren, alle ablehnen oder selbst auswählen.",
       acceptAll: "Alle akzeptieren",
       rejectAll: "Alle ablehnen",
-      customize: "Einstellen",
+      customize: "Einstellungen",
       save: "Einstellungen speichern",
       policy: "Cookie-Richtlinie",
       necessary: "Notwendig",
       necessaryDesc: "Unverzichtbar für den Betrieb der Website. Immer aktiv.",
-      analytics: "Analyse",
+      analytics: "Statistiken",
       analyticsDesc: "Helfen uns zu verstehen, wie die Website genutzt wird.",
       marketing: "Marketing",
-      marketingDesc: "Ermöglichen die Anzeige relevanter Werbung.",
+      marketingDesc: "Ermöglichen personalisierte Werbung anhand Ihres Surfverhaltens.",
       preferences: "Präferenzen",
-      preferencesDesc: "Speichern Ihre Einstellungen und Personalisierung.",
+      preferencesDesc: "Merken sich Ihre Einstellungen, z. B. Sprache oder Darstellung.",
       always: "Immer aktiv",
       doNotSell: "Meine personenbezogenen Daten nicht verkaufen oder weitergeben",
       optOutBody:
@@ -191,7 +191,7 @@
     it: {
       title: "Teniamo alla tua privacy",
       body:
-        "Usiamo i cookie per migliorare la tua esperienza, analizzare il traffico e personalizzare i contenuti. Puoi accettare tutto, rifiutare o configurarli.",
+        "Usiamo cookie propri e di terze parti per analizzare l'uso del sito, ricordare le tue preferenze e mostrare pubblicità. Puoi accettarli tutti, rifiutarli o scegliere quali consentire.",
       acceptAll: "Accetta tutto",
       rejectAll: "Rifiuta tutto",
       customize: "Configura",
@@ -202,18 +202,18 @@
       analytics: "Analitici",
       analyticsDesc: "Ci aiutano a capire come viene usato il sito.",
       marketing: "Marketing",
-      marketingDesc: "Permettono di mostrare pubblicità pertinente.",
+      marketingDesc: "Permettono di mostrare pubblicità personalizzata in base alla tua navigazione.",
       preferences: "Preferenze",
       preferencesDesc: "Ricordano le tue impostazioni e personalizzazioni.",
       always: "Sempre attivi",
       doNotSell: "Non vendere né condividere le mie informazioni personali",
       optOutBody:
-        "Usiamo i cookie per analisi e pubblicità. Puoi opporti alla vendita o condivisione delle tue informazioni personali.",
+        "Usiamo i cookie per analisi e pubblicità. Puoi opporti alla vendita o alla condivisione delle tue informazioni personali.",
     },
     pt: {
-      title: "Valorizamos a sua privacidade",
+      title: "Respeitamos a sua privacidade",
       body:
-        "Usamos cookies para melhorar a sua experiência, analisar o tráfego e personalizar conteúdos. Pode aceitar todos, rejeitar ou configurá-los.",
+        "Usamos cookies próprios e de terceiros para analisar a utilização do site, memorizar as suas preferências e mostrar publicidade. Pode aceitá-los todos, rejeitá-los ou escolher quais permitir.",
       acceptAll: "Aceitar tudo",
       rejectAll: "Rejeitar tudo",
       customize: "Configurar",
@@ -221,10 +221,10 @@
       policy: "Política de cookies",
       necessary: "Necessários",
       necessaryDesc: "Imprescindíveis para o funcionamento do site. Sempre ativos.",
-      analytics: "Analíticos",
+      analytics: "Estatísticas",
       analyticsDesc: "Ajudam-nos a perceber como o site é usado.",
       marketing: "Marketing",
-      marketingDesc: "Permitem mostrar publicidade relevante.",
+      marketingDesc: "Permitem mostrar publicidade personalizada com base na sua navegação.",
       preferences: "Preferências",
       preferencesDesc: "Memorizam as suas definições e personalização.",
       always: "Sempre ativos",
@@ -811,7 +811,7 @@
       makeSwitch(cat, checked, disabled, title),
       el("div", {}, [
         el("h4", {}, [title]),
-        el("p", {}, [disabled ? t.always : desc]),
+        el("p", {}, [desc]),
       ]),
     ]);
   }
@@ -866,7 +866,7 @@
     } else {
       var acceptBtn = el("button", { class: "consentio-btn consentio-btn-primary" }, [t.acceptAll]);
       acceptBtn.onclick = function () { commit(acceptState(), "accept_all"); };
-      var rejectBtn2 = el("button", { class: "consentio-btn consentio-btn-secondary" }, [t.rejectAll]);
+      var rejectBtn2 = el("button", { class: "consentio-btn consentio-btn-primary" }, [t.rejectAll]);
       rejectBtn2.onclick = function () { commit(rejectState(), "reject_all"); };
       var customBtn = el("button", { class: "consentio-btn consentio-btn-secondary" }, [t.customize]);
       customBtn.onclick = function () { render(true); };
@@ -973,7 +973,7 @@
     if (document.getElementById("consentio-fab")) return;
     // El <span class="wp-exclude-emoji"> evita que WordPress sustituya el emoji por una imagen de s.w.org
     // (petición externa). Debe ir en un hijo: WordPress no comprueba la clase del nodo recién añadido.
-    var fab = el("button", { id: "consentio-fab", title: t.customize, "aria-label": t.customize }, [el("span", { "class": "wp-exclude-emoji" }, ["🍪"])]);
+    var fab = el("button", { id: "consentio-fab", title: "Cookies", "aria-label": "Cookies: " + t.customize }, [el("span", { "class": "wp-exclude-emoji" }, ["🍪"])]);
     fab.onclick = function () { render(true); };
     document.body.appendChild(fab);
   }

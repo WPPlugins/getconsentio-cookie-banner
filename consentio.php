@@ -3,7 +3,7 @@
  * Plugin Name:       GetConsentio Cookie Banner – GDPR Cookie Consent
  * Plugin URI:        https://getconsentio.com/banner-cookies/wordpress
  * Description:       Cookie banner that works as soon as you activate it: real script blocking, Google Consent Mode v2 and 6 languages. No account needed. Customize it under Settings → GetConsentio.
- * Version:           1.6.2
+ * Version:           1.6.3
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Consentio
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Acceso directo no permitido.
 }
 
-define( 'CONSENTIO_VERSION', '1.6.2' );
+define( 'CONSENTIO_VERSION', '1.6.3' );
 define( 'CONSENTIO_SCRIPT_URL', 'https://getconsentio.com/consentio.min.js' );
 define( 'CONSENTIO_OPTION', 'consentio_settings' );
 define( 'CONSENTIO_SIGNUP_URL', 'https://getconsentio.com/registro?src=wp-plugin' );
@@ -1036,7 +1036,7 @@ function consentio_settings_page() {
 				</ul>
 				<p>
 					<a class="button" href="<?php echo esc_url( consentio_pricing_url() ); ?>" target="_blank" rel="noopener"><?php echo esc_html__( 'See plans', 'getconsentio-cookie-banner' ); ?></a>
-					<span class="description" style="margin-left:8px"><?php echo esc_html__( 'Prices without VAT. No contract, cancel whenever you want.', 'getconsentio-cookie-banner' ); ?></span>
+					<span class="description" style="margin-left:8px"><?php echo esc_html__( 'Prices include VAT. No contract, cancel whenever you want.', 'getconsentio-cookie-banner' ); ?></span>
 				</p>
 			</div>
 		<?php else : ?>
