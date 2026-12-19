@@ -3,7 +3,7 @@
  * Plugin Name:       GetConsentio Cookie Banner – GDPR Cookie Consent
  * Plugin URI:        https://getconsentio.com/banner-cookies/wordpress
  * Description:       Cookie banner that works as soon as you activate it: real script blocking, Google Consent Mode v2 and 6 languages. No account needed. Customize it under Settings → GetConsentio.
- * Version:           1.6.3
+ * Version:           1.6.4
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Consentio
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Acceso directo no permitido.
 }
 
-define( 'CONSENTIO_VERSION', '1.6.3' );
+define( 'CONSENTIO_VERSION', '1.6.4' );
 define( 'CONSENTIO_SCRIPT_URL', 'https://getconsentio.com/consentio.min.js' );
 define( 'CONSENTIO_OPTION', 'consentio_settings' );
 define( 'CONSENTIO_SIGNUP_URL', 'https://getconsentio.com/registro?src=wp-plugin' );
@@ -978,6 +978,23 @@ function consentio_action_links( $links ) {
 	return $links;
 }
 add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'consentio_action_links' );
+
+/**
+ * Enlace "Rate" junto a la versión y el autor en la lista de plugins.
+ * Es un enlace normal, igual para todos: no se filtra por satisfacción.
+ *
+ * @param array  $meta Enlaces meta del plugin.
+ * @param string $file Fichero principal del plugin.
+ * @return array
+ */
+function consentio_row_meta( $meta, $file ) {
+	if ( plugin_basename( __FILE__ ) !== $file ) {
+		return $meta;
+	}
+	$meta[] = '<a href="' . esc_url( CONSENTIO_REVIEW_URL ) . '" target="_blank" rel="noopener">' . esc_html__( 'Rate this plugin', 'getconsentio-cookie-banner' ) . ' &#9733;</a>';
+	return $meta;
+}
+add_filter( 'plugin_row_meta', 'consentio_row_meta', 10, 2 );
 
 /**
  * Renderiza la pantalla de ajustes.

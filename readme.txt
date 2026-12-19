@@ -4,7 +4,7 @@ Tags: cookie banner, cookie consent, cookie notice, GDPR, google consent mode
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.6.3
+Stable tag: 1.6.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -134,6 +134,9 @@ Use the support forum here, or write to hello@getconsentio.com.
 * **Terms and privacy policy**: [Terms of Service](https://getconsentio.com/legal/terminos), [Privacy Policy](https://getconsentio.com/legal/privacidad).
 
 == Changelog ==
+
+= 1.6.4 =
+* New: a "Rate this plugin" link in the Plugins list, next to the version and author.
 
 = 1.6.3 =
 * Improved: the built-in banner now names the real purposes (analytics, preferences, advertising) and shows "Reject all" with the same visual weight as "Accept all".

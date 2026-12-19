@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: GetConsentio Cookie Banner 1.6.3\n"
+"Project-Id-Version: GetConsentio Cookie Banner 1.6.4\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-11-22 21:29+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -360,3 +360,6 @@ msgid "Optional and off by default. Nothing is shown unless you tick this."
 msgstr ""
 "Facultatif et désactivé par défaut. Rien n'est affiché si vous ne cochez pas"
 " cette case."
+
+msgid "Rate this plugin"
+msgstr "Noter ce plugin"
